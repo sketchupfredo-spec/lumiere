@@ -54,18 +54,19 @@ select,input[type=number],input[type=text],input[type=search],input[type=date],i
 .meter .pw{font-size:15px;color:#fff}.meter .pw b{color:var(--acc);font-size:20px;font-weight:600}
 /* Posemètre compact dans le boîtier : tout le réglage conseillé tient à l'écran */
 #dev-screen .meter{padding:8px;margin:2px 0 4px}
-#dev-screen .meter .tile{height:74px}
-#dev-screen .meter .tile .v{font-size:26px;line-height:1}
+#dev-screen .meter .tile{height:64px}
+#dev-screen .meter .tile .v{font-size:24px;line-height:1}
 #dev-screen .meter .tile .k{font-size:11px;top:3px}
 #dev-screen .meter .tile button{height:18px;line-height:14px;font-size:13px}
 #dev-screen .meter .info{margin:6px 2px 0}
-#dev-screen .meter .fbig{min-height:60px;margin:2px 0 0}
+#dev-screen .meter .fbig{min-height:54px;margin:0}
 #dev-screen .meter .fbig .F{font-size:18px;margin-top:6px}
-#dev-screen .meter .fbig .n{font-size:58px}
+#dev-screen .meter .fbig .n{font-size:52px}
 #dev-screen .meter .fbig .d{font-size:27px}
 #dev-screen .meter .fbig .ou{font-size:32px}
 #dev-screen .meter svg.scale{height:36px;margin-top:0}
 #dev-screen .meter .note{font-size:11px;margin-top:2px;line-height:1.3}
+#dev-screen .meter .note:empty{display:none}
 #dev-screen .card:has(#meter-expo) h2,#dev-screen #fl-rescard h2{margin-bottom:6px}
 #ar .bot{padding-bottom:calc(env(safe-area-inset-bottom) + 54px)!important}
 /* Mode nuit */
@@ -158,12 +159,13 @@ function renderMeterExpo() {
   $('meter-expo').innerHTML = meterHTML({
     t: MX.t, iso: MX.iso, N: Math.max(lo, Math.min(hi, Nraw)), under, over, lo, hi,
     info: `<span class="tag" style="text-transform:uppercase">${modeTxt}</span><span>${L.f} mm</span><span class="tag o">IL</span><span>${String(ev).replace('.', ',')}</span>${L.comp ? `<span>${L.comp > 0 ? '+' : ''}${String(Math.round(L.comp / 3 * 10) / 10).replace('.', ',')} IL</span>` : ''}`,
-    note: (under ? 'Pas assez de lumière pour cet objectif : vitesse plus lente ou ISO plus hauts.' : over ? 'Trop de lumière pour cet objectif : vitesse plus rapide, ISO plus bas ou filtre ND.' : changed ? 'Même exposition, réglée par toi' : 'Touche ︿ ﹀ pour changer T ou ISO : l\'ouverture suit, comme sur un posemètre.') + (changed ? ' <button data-m="reset">↺ Conseillé</button>' : '')
+    note: (under ? 'Pas assez de lumière pour cet objectif : vitesse plus lente ou ISO plus hauts.' : over ? 'Trop de lumière pour cet objectif : vitesse plus rapide, ISO plus bas ou filtre ND.' : changed ? 'Même exposition, réglée par toi' : store.get('meterHint', false) ? '' : '︿ ﹀ change T ou ISO : l\'ouverture suit') + (changed ? ' <button data-m="reset">↺ Conseillé</button>' : '')
   });
 }
 $('meter-expo').addEventListener('click', e => {
   const b = e.target.closest('[data-m]'); if (!b) return;
   const m = b.dataset.m, L = window.lastExpo; if (!L) return;
+  store.set('meterHint', true);
   if (m === 'reset') { MX.t = L.t; MX.iso = L.iso; }
   else if (m[0] === 't') {
     const list = T_LIST.filter(t => t >= BODY.tFast * 0.99 && t <= BODY.tLong * 1.01), i = list.indexOf(nearest(list, MX.t));

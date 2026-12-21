@@ -10,7 +10,7 @@
   const dStr = v => (v > 0 ? '+' : v < 0 ? '−' : '±') + num(Math.abs(v)) + ' ' + IL;
   const navIcon = (t, s) => { const b = document.querySelector('nav [data-tab="' + t + '"] svg'); return b ? b.outerHTML.replace('<svg ', `<svg class="xi" style="width:${s || 22}px;height:${s || 22}px" `) : ''; };
   const emo = e => `<span class="xe">${e}</span>`;
-  const VERSION = 71;
+  const VERSION = 74;
 
   document.head.insertAdjacentHTML('beforeend', `<style>
 #intro,#about{position:fixed;inset:0;z-index:60;background:linear-gradient(180deg,#15171b,#0b0c0e);color:#f2f3f5;display:flex;flex-direction:column;padding:calc(14px + env(safe-area-inset-top)) 20px calc(18px + env(safe-area-inset-bottom))}
@@ -63,6 +63,7 @@
 #wxslot{flex:none;max-width:62%}
 #wxchip{display:flex;align-items:center;gap:4px;padding:3px 5px 3px 6px;border-radius:10px;background:#16202c;border:1px solid #2a3b52;font-size:12px;line-height:18px;color:#cfe0f5;cursor:pointer;white-space:nowrap;overflow:hidden;-webkit-tap-highlight-color:transparent}
 #wxchip .ic{font-size:15px;flex:none}
+#wxchip .tx:empty{display:none}
 #wxchip .tx{overflow:hidden;text-overflow:ellipsis;min-width:0}
 #wxchip b{color:#fff}
 #wxchip .ev{flex:none;font-weight:700;color:#9cc7ff;background:#0d1622;border-radius:7px;padding:0 5px}
@@ -306,7 +307,7 @@ html.night #wxdet .seg2 button.on{background:#7a1a14;color:#ffd0c8;border-color:
     let ic, txt, full, badge = evStr(ex.ev / 3), cls = '';
     if (m) { ic = '⚪'; txt = L('Mesuré', 'Metered'); full = L('Mesuré avec ton appareil', 'Metered with your camera') + (ex.measured.time ? ' · ' + ex.measured.time : ''); cls = 'meas'; }
     else if (src === 'manual') { ic = '✋'; txt = L('Manuel', 'Manual'); full = L('Lumière choisie à la main', 'Light chosen by hand'); cls = 'man'; }
-    else if (!r) { ic = '📍'; txt = L('Sans GPS', 'No GPS'); full = L('Position non activée : lumière par défaut', 'No location: default light'); cls = 'man'; }
+    else if (!r) { ic = '📍'; txt = ''; full = L('Position non activée : lumière par défaut', 'No location: default light'); cls = 'man'; }
     else if (r.night) { ic = '🌙'; txt = L('Nuit', 'Night'); full = L('Nuit : choisis la situation', 'Night: choose the situation'); }
     else if (src === 'clear') { ic = '☀️'; txt = L('Dégagé', 'Clear'); full = L('Ciel dégagé (choisi)', 'Clear sky (chosen)'); }
     else if (!r.h) { ic = '☀️'; txt = L('Dégagé ?', 'Clear?'); full = L('Ciel dégagé supposé : pas de météo', 'Clear sky assumed: no forecast'); }

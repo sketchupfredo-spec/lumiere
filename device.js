@@ -128,7 +128,7 @@ html:not(.zz) body #dev-brand{margin-bottom:6px!important;font-size:15px!importa
 html:not(.zz) body #dev-keys button{height:42px!important}
 /* LUMIÈRE, MENU et le nom du modèle centrés sous la tête de mesure (le rail du curseur décale le contenu à droite) */
 html:not(.zz) body #dev-brand,html:not(.zz) body #dev-low{margin-right:-14px!important}
-html:not(.zz) body #dev-brand{padding-left:3px!important}html:not(.zz) body #dev-model{padding-left:2px}
+html:not(.zz) body #dev-brand{padding-left:3px!important}html:not(.zz) body #dev-low{margin-top:8px!important}html:not(.zz) body #dev-menu{width:54px!important;height:54px!important;font-size:10px!important}html:not(.zz) body #dev-model{margin-top:5px!important;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:92%;margin-left:auto;margin-right:auto}html:not(.zz) body #dev-model{padding-left:2px}
 /* Aide pour la tête de mesure : inscription sur le col, pulsation les premières fois, bulle une seule fois */
 html:not(.zz) body #dev-dome::after{content:attr(data-lbl)!important;width:84px!important;height:20px!important;font:700 8px/21px system-ui,-apple-system,sans-serif;letter-spacing:2px;color:#d9dbe0;text-align:center;text-shadow:0 1px 0 rgba(0,0,0,.6)}
 html.night body #dev-dome::after{color:#7a1a14!important;text-shadow:none}
@@ -190,7 +190,7 @@ html.night #coach button{background:#2a0000;border-color:#5a0000;color:#ff3b2f}
     if (pos === 'fixed' || el.classList.contains('sheet') || el.id === 'ar' || el.id === 'stick' || el.id === 'pop') return;
     screenEl.appendChild(el);
   });
-  $('dev-model').innerHTML = 'Lumière Pro<br>' + esc((BODY.short || CAM).replace(/^Sony\s+/i, ''));
+  $('dev-model').innerHTML = 'Lumière Pro · ' + esc((BODY.short || CAM).replace(/^Sony\s+/i, ''));
 
   // Le défilement se fait dans l'écran
   const _scrollTo = window.scrollTo.bind(window);
@@ -250,7 +250,7 @@ html.night #coach button{background:#2a0000;border-color:#5a0000;color:#ff3b2f}
       <button data-go="help">📘 Aide-mémoire Sony</button>
       <button data-go="gear">🔧 Mon matériel et langue</button>
       <button data-go="about">ℹ️ À propos de Lumière</button>
-      <p class="small mut" style="text-align:center;margin:6px 0 2px">Version 71</p></div>`);
+      <p class="small mut" style="text-align:center;margin:6px 0 2px">Version 74</p></div>`);
     $('dev-menu-pop').addEventListener('click', ev => {
       const b = ev.target.closest('[data-go]'); if (!b) return;
       $('dev-menu-pop').remove();
