@@ -421,6 +421,16 @@ function setTapMode(m) {
   document.querySelectorAll('#tap-mode button').forEach(b => b.classList.toggle('on', b.dataset.t === m));
   $('map-subject').textContent = m === 's' ? '👆 Touche la carte pour placer le sujet' : (mp.s ? '🎯 Déplacer le sujet' : '🎯 Placer le sujet');
 }
+// La carte s'ajuste à l'écran pour que « Enregistrer » et « Mes spots » restent visibles sans défiler
+function fitMap() {
+  const m = $('map'), f = $('map-fab'), sc = $('dev-screen') || document.documentElement;
+  if (!m || !f || !$('tab-map').classList.contains('active')) return;
+  const scB = sc === document.documentElement ? innerHeight : sc.getBoundingClientRect().bottom;
+  const h = Math.round(scB - m.getBoundingClientRect().top - f.offsetHeight - 22);
+  m.style.height = Math.max(200, Math.min(h, 560)) + 'px';
+  if (MAP) MAP.invalidateSize();
+}
+addEventListener('resize', () => setTimeout(fitMap, 200));
 function addTapMode() {
   if (!MAP || $('tap-mode')) return;
   $('map').insertAdjacentHTML('afterend', '<div id="map-fab"><button id="fab-save">★ Enregistrer</button><button id="fab-spots">☰ Mes spots <span id="fab-n"></span></button></div>');
@@ -441,7 +451,7 @@ $('map-subject').addEventListener('click', () => { setTapMode('s'); markDirty();
 function enterMap() {
   if (!gps && typeof requestLocation === 'function') requestLocation();
   if (!mp.p && gps) mp.p = { lat: gps.lat, lng: gps.lng };
-  openMap(); hookDirty(); drawSpots(); drawMe(); addTapMode();
+  openMap(); hookDirty(); drawSpots(); drawMe(); addTapMode(); requestAnimationFrame(fitMap); setTimeout(fitMap, 350);
   setTimeout(() => { if (MAP) MAP.invalidateSize(); }, 120);
 }
 const _showTab2 = showTab;
