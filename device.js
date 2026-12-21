@@ -12,7 +12,8 @@ body{padding:0!important;background:#000!important}
 #dev-dome{flex:none;height:62px;width:100%;display:flex;justify-content:center;align-items:flex-end;position:relative;z-index:2;margin-bottom:-18px}
 #dev-dome .collar{width:96px;height:96px;border-radius:50%;background:radial-gradient(circle at 50% 40%,#3a3c42,#141518 62%,#0a0a0b);box-shadow:0 4px 10px rgba(0,0,0,.8),inset 0 1px 0 rgba(255,255,255,.12);display:flex;align-items:center;justify-content:center;transform:translateY(34px);cursor:pointer}
 #dev-dome .ball{width:70px;height:70px;border-radius:50%;background:radial-gradient(circle at 40% 32%,#fff 0%,#f4f5f7 35%,#d9dbe0 70%,#b9bcc3 100%);box-shadow:inset 0 -4px 10px rgba(0,0,0,.18),0 0 0 3px #0b0b0c}
-#dev-dome .collar:active .ball{filter:brightness(.85)}
+#dev-dome .ball{transition:background .15s,box-shadow .15s}
+#dev-dome .collar.press .ball{background:radial-gradient(circle at 40% 32%,#ffe2bd 0%,#ffc27a 30%,#ff9f2e 65%,#c46d0f 100%);box-shadow:inset 0 -4px 10px rgba(0,0,0,.25),0 0 0 3px #0b0b0c,0 0 18px rgba(255,159,46,.55)}
 #dev-body{flex:1;min-height:0;width:100%;max-width:470px;display:flex;flex-direction:column;align-items:stretch;position:relative;border-radius:38px 38px 46px 46px;background:linear-gradient(165deg,#2a2b30 0%,#121316 22%,#060607 60%,#121316 100%);box-shadow:inset 0 1px 0 rgba(255,255,255,.14),inset 0 0 0 1px rgba(255,255,255,.05),0 10px 30px rgba(0,0,0,.8);padding:44px 26px 8px 12px}
 #dev-body::before,#dev-body::after{content:'';position:absolute;top:22%;width:5px;height:60px;border-radius:3px;background:linear-gradient(#2c2e33,#0d0e10);box-shadow:inset 0 1px 0 rgba(255,255,255,.1)}
 #dev-body::before{left:-4px}#dev-body::after{right:-4px;top:30%}
@@ -41,6 +42,7 @@ html.night #dev-scroll.drag #dev-thumb{background:#ff3b2f}
 /* Mode nuit */
 html.night #dev{background:#000}
 html.night #dev-dome .ball{background:radial-gradient(circle at 40% 32%,#5a0f0a,#2a0402 70%,#150100);box-shadow:0 0 0 3px #000}
+html.night #dev-dome .collar.press .ball{background:radial-gradient(circle at 40% 32%,#ff6a5c,#ff3b2f 55%,#8a1a12);box-shadow:0 0 0 3px #000,0 0 14px rgba(255,59,47,.5)}
 html.night #dev-dome .collar,html.night #dev-menu{background:#0a0000;box-shadow:none;border-color:#3a0000;color:#ff3b2f}
 html.night #dev-body{background:#050000;box-shadow:inset 0 0 0 1px #2a0000}
 html.night #dev-body::before,html.night #dev-body::after{background:#120000;box-shadow:none}
@@ -112,7 +114,13 @@ html.night #dev-menu-pop{background:#0a0000;border-color:#3a0000}
   document.head.insertAdjacentHTML('beforeend', `<style>#stick{top:calc(var(--topH,160px) + 4px)!important;left:max(22px,calc(50% - 213px))!important;right:max(22px,calc(50% - 213px))!important}</style>`);
 
   // Dôme : comme sur un posemètre, on mesure la lumière (avec le Sony)
-  dev.querySelector('.collar').addEventListener('click', () => { showTab('expo'); openMeter('expo'); });
+  { // le dôme s'allume en orange quand on le touche (rouge en mode nuit), comme le curseur
+    const col = dev.querySelector('.collar'); let t0 = 0, tm;
+    col.addEventListener('pointerdown', () => { clearTimeout(tm); t0 = Date.now(); col.classList.add('press'); });
+    const off = () => { tm = setTimeout(() => col.classList.remove('press'), Math.max(0, 350 - (Date.now() - t0))); };
+    ['pointerup', 'pointercancel', 'pointerleave'].forEach(ev => col.addEventListener(ev, off));
+  }
+  dev.querySelector('.collar').addEventListener('click', () => { const c = dev.querySelector('.collar'); c.classList.add('press'); setTimeout(() => c.classList.remove('press'), 350); showTab('expo'); openMeter('expo'); });
   // Touches de fonction
   $('dk-ar').addEventListener('click', () => openAR({ time: when || null }));
   $('dk-now').addEventListener('click', () => {
@@ -132,7 +140,7 @@ html.night #dev-menu-pop{background:#0a0000;border-color:#3a0000}
       <button data-go="log">📓 Carnet</button>
       <button data-go="help">📘 Aide-mémoire Sony</button>
       <button data-go="gear">🔧 Mon matériel et langue</button>
-      <p class="small mut" style="text-align:center;margin:6px 0 2px">Version 53</p></div>`);
+      <p class="small mut" style="text-align:center;margin:6px 0 2px">Version 54</p></div>`);
     $('dev-menu-pop').addEventListener('click', ev => {
       const b = ev.target.closest('[data-go]'); if (!b) return;
       $('dev-menu-pop').remove();
