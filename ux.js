@@ -274,7 +274,7 @@ $('tab-sun').insertAdjacentHTML('afterend', '<section id="tab-map" class="tab"><
 document.head.insertAdjacentHTML('beforeend', `<style>
 #tab-map #map-sheet{position:static!important;inset:auto!important;z-index:auto!important;background:transparent!important;display:block!important}
 #tab-map #map-sheet>div:first-child{padding:8px!important;background:transparent!important;border:0!important}
-#tab-map #map{height:min(58vh,520px);flex:none;margin:0 8px;border-radius:14px;overflow:hidden;border:1px solid var(--line)}
+#tab-map #map{height:min(46vh,430px);isolation:isolate;position:relative;z-index:0;flex:none;margin:0 8px;border-radius:14px;overflow:hidden;border:1px solid var(--line)}
 #tab-map #map-sheet>div:last-child{max-height:none!important;overflow:visible!important;margin:8px;border:1px solid var(--line);border-radius:16px;background:linear-gradient(180deg,var(--lcd1,#15171b),var(--lcd2,#0b0c0e))!important;padding:12px!important}
 #map-close{display:none!important}
 .gps-row{display:flex;gap:6px;margin-top:8px}.gps-row button{margin:0;flex:1;font-size:14px;padding:10px 6px}
@@ -292,8 +292,8 @@ html.night .me-dot{background:#ff3b2f;border-color:#600}
   $('map-subject').closest('.btns').insertAdjacentHTML('beforebegin', `<div class="gps-row"><button id="gps-p">📍 Je suis au point de vue</button><button id="gps-s">🎯 Je suis au sujet</button></div>`);
   $('map-save').textContent = '★ Enregistrer le spot';
   $('map-subject').closest('.btns').insertAdjacentHTML('afterend', '<button id="map-clear">🧹 Effacer le point de vue et le sujet</button>');
-  sheet.lastElementChild.appendChild(spotsCard);
-  spotsCard.className = ''; spotsCard.style.marginTop = '14px';
+  sheet.lastElementChild.prepend(spotsCard);
+  spotsCard.className = ''; spotsCard.id = 'map-spots'; spotsCard.style.margin = '0 0 14px';
   spotsCard.querySelector('p.small').innerHTML = 'Touche une ★ sur la carte ou « 🗺️ Voir » pour retrouver un spot avec son point de vue et son sujet. « Utiliser » calcule le soleil, la Lune, la nuit et la météo depuis ce spot, dans toute l\'app.';
 })();
 // État « enregistré » du plan affiché
@@ -352,7 +352,7 @@ function planAt(pt) { if (pt && pt.name && spots.indexOf(pt) >= 0) return loadSp
 // Enregistrer : point de vue + sujet ; même nom = mise à jour
 $('map-save').replaceWith($('map-save').cloneNode(true));
 $('map-save').addEventListener('click', () => {
-  if (!mp.p) return;
+  if (!mp.p) return pop('Touche d\'abord la carte (mode 🔴 Point de vue) pour placer ton point de vue, ou « 📍 Je suis au point de vue ».');
   const name = (prompt('Nom du spot ?', mp.spotName || 'Spot ' + (spots.length + 1)) || '').trim();
   if (!name) return;
   const k = spots.findIndex(x => x.name === name);
@@ -407,6 +407,11 @@ document.head.insertAdjacentHTML('beforeend', `<style>
 #tap-mode{position:absolute;left:50%;top:10px;transform:translateX(-50%);z-index:800;display:flex;gap:4px;padding:4px;border-radius:14px;background:rgba(10,11,13,.86);border:1px solid #3a3d45;box-shadow:0 4px 14px rgba(0,0,0,.6)}
 #tap-mode button{margin:0;width:auto;padding:8px 9px;font-size:13px;border-radius:10px;background:transparent;border:0;box-shadow:none;color:#cfd3da;white-space:nowrap}
 #tap-mode button.on{background:#2d3038;color:#fff;font-weight:700}
+#map-fab{position:absolute;left:50%;bottom:22px;transform:translateX(-50%);z-index:800;display:flex;gap:6px}
+#map-fab button{margin:0;width:auto;padding:10px 13px;font-size:14px;border-radius:12px;background:rgba(10,11,13,.88);border:1px solid #3a3d45;color:#fff;white-space:nowrap;box-shadow:0 4px 14px rgba(0,0,0,.6)}
+#fab-save{color:#ffd84d!important;font-weight:700}
+#map-spots{scroll-margin-top:calc(var(--topH,110px) - 60px)}
+html.night #map-fab button{background:#000;border-color:#3a0000;color:#ff3b2f!important}
 #tap-mode button[data-t=p].on{box-shadow:inset 0 -3px 0 #ff7a66}
 #tap-mode button[data-t=s].on{box-shadow:inset 0 -3px 0 #5fd38d}
 html.night #tap-mode{background:#000;border-color:#3a0000}html.night #tap-mode button{color:#a8241c}html.night #tap-mode button.on{background:#170000;color:#ff3b2f}
@@ -418,6 +423,11 @@ function setTapMode(m) {
 }
 function addTapMode() {
   if (!MAP || $('tap-mode')) return;
+  $('map').insertAdjacentHTML('beforeend', '<div id="map-fab"><button id="fab-save">★ Enregistrer</button><button id="fab-spots">☰ Mes spots <span id="fab-n"></span></button></div>');
+  L.DomEvent.disableClickPropagation($('map-fab')); L.DomEvent.disableScrollPropagation($('map-fab'));
+  $('fab-save').addEventListener('click', () => $('map-save').click());
+  $('fab-spots').addEventListener('click', () => $('map-spots').scrollIntoView({ behavior: 'smooth', block: 'start' }));
+  fabCount();
   $('map').insertAdjacentHTML('beforeend', '<div id="tap-mode"><button data-t="p">🔴 Point de vue</button><button data-t="s">🟢 Sujet</button></div>');
   L.DomEvent.disableClickPropagation($('tap-mode')); L.DomEvent.disableScrollPropagation($('tap-mode'));
   $('tap-mode').addEventListener('click', e => { const b = e.target.closest('button'); if (b) setTapMode(b.dataset.t); });
@@ -442,9 +452,11 @@ showTab = function (name) {
   _showTab2(name);
   if (name === 'map') enterMap();
 };
+function fabCount() { const n = $('fab-n'); if (n) n.textContent = spots.length ? '(' + spots.length + ')' : ''; }
 const _renderSpots = renderSpots;
 renderSpots = function () {
   _renderSpots();
+  fabCount();
   document.querySelectorAll('#spot-list [data-use]').forEach(b => {
     const i = +b.dataset.use, pb = document.createElement('button');
     pb.className = 'del'; pb.style.cssText = 'background:#2f3340;color:var(--acc)'; pb.textContent = '🗺️ Voir' + (spots[i].s ? ' (+ sujet)' : '');
