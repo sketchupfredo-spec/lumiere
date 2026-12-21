@@ -1,0 +1,1638 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<script src="i18n-en.js"></script>
+<script src="i18n.js"></script>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Lumière">
+<meta name="theme-color" content="#0e0f12">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" href="icon-192.png">
+<link rel="manifest" href="manifest.json">
+<link rel="stylesheet" href="leaflet/leaflet.css">
+<script>try { if (localStorage.getItem('lumiere.night') === 'true') document.documentElement.classList.add('night'); } catch (e) {}</script>
+<title>Lumière – assistant photo</title>
+<style>
+:root{--bg:#0e0f12;--card:#181a20;--line:#2a2d36;--txt:#eef0f4;--mut:#9aa0ad;--acc:#ffb547;--ok:#5fd38d;--warn:#ff7a66}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;background:var(--bg);color:var(--txt);font:16px/1.4 -apple-system,BlinkMacSystemFont,"SF Pro Text",system-ui,sans-serif}
+body{padding:env(safe-area-inset-top) 0 calc(78px + env(safe-area-inset-bottom))}
+header{padding:14px 18px 4px;display:flex;align-items:baseline;gap:8px}
+header h1{font-size:22px;margin:0;letter-spacing:.3px}
+header span{color:var(--mut);font-size:13px}
+.tab{display:none}.tab.active{display:block}
+.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:16px;margin:12px}
+h2{font-size:15px;text-transform:uppercase;letter-spacing:.8px;color:var(--mut);margin:0 0 10px;font-weight:600}
+h3{font-size:14px;color:var(--mut);margin:16px 0 6px;font-weight:600}
+.center{text-align:center}.mut{color:var(--mut)}.small{font-size:13px}
+.big{font-size:28px;font-weight:700;margin-top:6px}
+.row{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:8px 0;border-bottom:1px solid var(--line)}
+.row:last-child{border-bottom:0}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:8px}
+.grid2>div{background:#11131a;border-radius:12px;padding:10px}
+.grid2 span{display:block;font-size:12px;color:var(--mut)}.grid2 b{font-size:20px}
+button{font:inherit;color:var(--txt);background:#252833;border:0;border-radius:12px;padding:12px 14px;margin-top:10px;width:100%}
+button.primary{background:var(--acc);color:#1a1205;font-weight:700}
+button.del{width:auto;margin:0;padding:6px 10px;font-size:13px;background:#3a2326;color:#ffb3a8}
+button:active{opacity:.7}
+.btns{display:flex;gap:8px}.btns button{flex:1}
+select,input[type=number],input[type=text],input[type=search],input[type=date],input[type=datetime-local]{font:inherit;font-size:16px;color:var(--txt);background:#11131a;border:1px solid var(--line);border-radius:10px;padding:10px;width:100%;margin-top:6px}
+input[type=range]{width:100%;margin:10px 0;accent-color:var(--acc)}
+input[type=checkbox]{width:22px;height:22px;accent-color:var(--acc);vertical-align:middle;margin:0 8px 0 0}
+label{display:block;margin-top:12px;font-size:14px;color:var(--mut)}
+label.check{color:var(--txt);font-size:15px}
+.f2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+ul{margin:0;padding-left:20px}li{margin:6px 0}
+.seg{display:flex;background:#11131a;border-radius:12px;padding:3px;margin-top:6px}
+.seg button{margin:0;background:transparent;padding:9px 4px}
+.seg button.on{background:#2f3340;font-weight:700;color:var(--acc)}
+.result{font-size:28px;font-weight:800;text-align:center;margin:6px 0 2px;letter-spacing:.3px}
+.result em{font-style:normal;color:var(--acc)}
+.warn{color:var(--warn);font-size:14px;margin:6px 0}
+.okc{color:var(--ok)}
+.pill{display:inline-block;font-size:11px;padding:2px 7px;border-radius:20px;background:#22352a;color:var(--ok);margin-left:6px;vertical-align:middle}
+.dof{background:#11131a;border-radius:12px;padding:12px;margin-top:10px}
+.dof b{color:var(--acc)}
+table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}
+td{padding:7px 4px;border-bottom:1px solid var(--line)}td:last-child{text-align:right}
+tr.cur td{color:var(--acc);font-weight:700}
+#dial{width:100%;max-width:330px;display:block;margin:0 auto}
+#level{position:relative;width:240px;height:240px;margin:14px auto;border-radius:50%;background:radial-gradient(circle,#1d2a22,#11131a 70%);border:2px solid var(--line)}
+#level .ring{position:absolute;left:50%;top:50%;width:44px;height:44px;margin:-22px;border:2px solid var(--mut);border-radius:50%}
+#level .h,#level .v{position:absolute;background:var(--line)}
+#level .h{left:0;right:0;top:50%;height:1px}#level .v{top:0;bottom:0;left:50%;width:1px}
+#bubble{position:absolute;left:50%;top:50%;width:36px;height:36px;margin:-18px;border-radius:50%;background:var(--acc);box-shadow:0 0 18px rgba(255,181,71,.5);transition:background .2s}
+#bubble.ok{background:var(--ok);box-shadow:0 0 18px rgba(95,211,141,.6)}
+nav{position:fixed;left:0;right:0;bottom:0;display:flex;background:rgba(14,15,18,.92);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);border-top:1px solid var(--line);padding:6px 6px calc(6px + env(safe-area-inset-bottom))}
+nav button{background:transparent;margin:0;padding:6px 0;font-size:11px;color:var(--mut);display:flex;flex-direction:column;align-items:center;gap:2px}
+nav button svg{width:24px;height:24px}
+nav button.on{color:var(--acc)}
+.sheet{position:fixed;inset:0;background:rgba(0,0,0,.65);z-index:20;display:flex;align-items:flex-end;padding:0 0 env(safe-area-inset-bottom)}
+.sheet .card{width:100%;max-height:92vh;overflow:auto;margin:8px;border-color:#3a3e4a}
+.measured{font-size:13px;color:var(--ok);margin-top:6px}
+details.tool summary{font-size:17px;font-weight:700;cursor:pointer;list-style:none;display:flex;justify-content:space-between;align-items:center}
+details.tool summary::-webkit-details-marker{display:none}
+details.tool summary::after{content:'›';font-size:24px;color:var(--mut);transition:transform .2s}
+details.tool[open] summary::after{transform:rotate(90deg)}
+.tool-body{margin-top:10px}
+.wx-day{background:#11131a;border-radius:12px;padding:10px;margin-top:8px}
+.wx-day b{color:var(--acc)}
+/* Mode nuit : tout en rouge sombre pour préserver la vision nocturne */
+html.night{--bg:#000;--card:#0b0000;--line:#3a0000;--txt:#ff3b2f;--mut:#a8241c;--acc:#ff2a1a;--ok:#ff3b2f;--warn:#ff6a5a;color-scheme:dark}
+html.night, html.night body{background:#000;color:var(--txt)}
+html.night select, html.night input, html.night textarea, html.night .grid2>div, html.night .dof, html.night .wx-day, html.night .seg, html.night #level{background:#060000!important;border-color:#3a0000!important;color:var(--txt)!important}
+html.night button{background:#170000;color:var(--txt)}
+html.night button.primary{background:#5c0000;color:#ff5a4a}
+html.night button.del{background:#170000!important;color:var(--txt)!important}
+html.night .seg button{background:transparent}
+html.night .seg button.on{background:#2a0000;color:var(--acc)}
+html.night nav{background:rgba(0,0,0,.96);border-color:#3a0000}
+html.night nav button{background:transparent}
+html.night a{color:var(--txt)!important}
+html.night .pill{background:#2a0000!important;color:var(--txt)!important}
+html.night .result em, html.night .dof b, html.night .wx-day b{color:var(--acc)}
+html.night #bubble, html.night #bubble.ok{background:#ff2a1a;box-shadow:none}
+html.night .tab svg text, html.night .sheet svg text{fill:var(--txt)!important}
+html.night .tab svg line, html.night .tab svg path, html.night .tab svg circle, html.night .tab svg rect{stroke:#7a0e0e!important}
+html.night .tab svg circle:not([fill="none"]), html.night .tab svg rect{fill:#ff2a1a!important}
+html.night .tab svg rect{fill:#2a0000!important}
+html.night #dial > path:first-of-type{fill:rgba(255,0,0,.12)!important}
+html.night #moonmk circle:last-child{fill:#0b0000!important}
+html.night #sun line{stroke:#ff2a1a!important}
+html.night #btn-night{background:#170000}
+#btn-night{width:auto;margin:0 0 0 auto;padding:6px 12px;font-size:18px;background:#252833;border-radius:20px}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<header style="align-items:center"><h1>Lumière</h1><span>assistant photo · <span class="cam">a6400</span></span><button id="btn-gear" aria-label="Mon matériel">⚙️</button><button id="btn-night" aria-label="Mode nuit (écran rouge)">🌙</button></header>
+
+<!-- ============ ONGLET SOLEIL ============ -->
+<section id="tab-sun" class="tab active">
+  <div class="card" id="spot-banner" hidden style="border-color:#5a4a2a"><div class="row" style="padding:0"><span>📍 Spot : <b id="spot-banner-name"></b></span><button class="del" style="background:#252833;color:var(--txt)" id="spot-back">Ma position</button></div></div>
+  <div class="card" id="perm-card">
+    <p style="margin-top:0">L'app a besoin de ta <b>position</b> (pour calculer où est le soleil) et de la <b>boussole</b> (pour savoir où tu vises).</p>
+    <button class="primary" id="btn-sensors">Activer la position et la boussole</button>
+    <p class="small mut" id="perm-msg"></p>
+  </div>
+
+  <div class="card">
+    <div class="seg" id="seg-sun"><button data-mode="portrait">Portrait</button><button data-mode="paysage">Paysage</button><button data-mode="mouvement">Mouvement</button><button data-mode="libre">Libre</button></div>
+    <svg id="dial" viewBox="0 0 300 300" aria-label="Boussole soleil" style="margin-top:10px"></svg>
+    <p class="center small mut" id="dial-legend" hidden style="margin:4px 0 0">☀️ Soleil · 🌙 Lune · <span style="color:#b9a8ff">✦</span> cœur de la Voie lactée (la nuit) · pâle = sous l'horizon</p>
+    <div class="center big" id="light-type">—</div>
+    <div class="center mut" id="light-sub"></div>
+    <p class="small mut center" id="hold-hint">Tiens l'iPhone <b>à plat</b>, le <b>haut pointé vers ton sujet</b> (dans l'axe de l'objectif).</p>
+    <p class="small warn center" id="calib-hint" hidden>Boussole imprécise : fais un « 8 » dans l'air avec l'iPhone pour la recalibrer.</p>
+    <div id="manual-heading" hidden>
+      <label>Direction de visée (boussole indisponible) : <b id="heading-val">0°</b>
+        <input type="range" id="heading-range" min="0" max="359" value="0"></label>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>Conseils d'exposition</h2>
+    <ul id="advice"><li class="mut">Active la position pour voir les conseils.</li></ul>
+    <button id="btn-sun-backflash" hidden>⚡ Contre-jour : déboucher le visage au flash</button>
+    <div class="row" style="margin-top:8px"><span>Correction suggérée</span><b id="comp-sugg">—</b></div>
+    <button id="btn-use-comp">Utiliser dans le calcul d'expo</button>
+  </div>
+
+  <div class="card">
+    <h2>Soleil</h2>
+    <div class="grid2">
+      <div><span>Hauteur</span><b id="sun-alt">—</b></div>
+      <div><span>Direction</span><b id="sun-az">—</b></div>
+    </div>
+    <label>Moment de la prise de vue
+      <input type="datetime-local" id="when"></label>
+    <button id="btn-now">Revenir à maintenant</button>
+    <details class="more"><summary><span id="times-title">Aujourd'hui</span></summary>
+    <div id="times"><p class="mut small">—</p></div></details>
+    <p class="small mut" id="loc-info"></p>
+  </div>
+
+  <div class="card"><details class="fold"><summary><h2>Lune</h2></summary>
+    <div id="moon-info"><p class="mut small">Active la position pour voir la Lune.</p></div>
+  </details></div>
+
+  <div class="card"><details class="fold"><summary><h2>Météo · nuages</h2></summary>
+    <div id="wx-info"><p class="mut small" style="margin:0">Prévisions de nuages aux heures dorées et pour la nuit (3 jours). Nécessite le réseau.</p></div>
+    <button id="btn-wx">Charger les prévisions</button>
+    <p class="small mut" style="margin:6px 0 0">Données météo : Open-Meteo.com</p>
+  </details></div>
+
+  <div class="card">
+    <h2>Mes spots</h2>
+    <div id="spot-list"></div>
+    <button id="btn-spot-here">📍 Enregistrer ma position actuelle</button>
+    <label>…ou colle des coordonnées (ex. copiées de Google Maps)
+      <input type="text" id="spot-coords" placeholder="48.8584, 2.2945"></label>
+    <button id="btn-spot-coords">Ajouter ces coordonnées</button>
+    <p class="small mut" style="margin:6px 0 0">« Utiliser » calcule le soleil, la Lune et la météo depuis ce spot : pratique pour préparer une sortie.</p>
+  </div>
+</section>
+
+<!-- ============ ONGLET EXPO ============ -->
+<section id="tab-expo" class="tab">
+  <div class="card">
+    <h2>Ma prise de vue</h2>
+    <div class="seg" id="seg-expo"><button data-mode="portrait">Portrait</button><button data-mode="paysage">Paysage</button><button data-mode="mouvement">Mouvement</button><button data-mode="libre">Libre</button></div>
+    <label>Objectif<select id="lens"></select></label>
+    <p class="small mut" id="no-lens" hidden>Ajoute tes objectifs dans l'onglet <b>Matériel</b>. En attendant, j'utilise l'objectif du kit 16-50 mm.</p>
+    <div id="focal-box">
+      <label>Focale : <b id="focal-val">—</b>
+        <input type="range" id="focal" min="16" max="50" step="1" value="35"></label>
+    </div>
+    <div id="mv-box"><label>Sujet en mouvement<select id="mv-subject"></select></label></div>
+    <div id="dist-box">
+      <label>Distance du sujet (m)
+        <input type="number" id="dist" min="0.2" max="1000" step="0.1" value="2" inputmode="decimal"></label>
+    </div>
+    <label class="check" id="tripod-box"><input type="checkbox" id="tripod">Je suis sur trépied</label>
+    <div id="filt-box"><label>Filtre sur l'objectif<select id="filt"></select></label>
+      <div id="vnd-box"><label>Réglage du ND variable<select id="vnd-pos"></select></label></div></div>
+  </div>
+
+  <div class="card">
+    <h2>Lumière de la scène</h2>
+    <button class="primary" id="btn-meter-expo">📷 Mesure du Sony</button>
+    <p class="measured" id="meter-note" hidden></p>
+    <label>…ou choisis la situation<select id="cond"></select></label>
+    <button id="btn-estimate">Estimer d'après la position du soleil</button>
+    <div class="row" style="margin-top:6px"><span>Indice de lumination</span><b id="ev-val">IL 15</b></div>
+    <input type="range" id="ev" min="-18" max="63" step="1" value="45">
+    <label>Correction d'exposition : <b id="comp-val">0 IL</b>
+      <input type="range" id="comp" min="-15" max="15" step="1" value="0"></label>
+  </div>
+
+  <div class="card" id="libre-card">
+    <h2>Réglages manuels</h2>
+    <label>ISO<select id="iso"></select></label>
+    <label>Je choisis…</label>
+    <div class="seg"><button id="mode-A" class="on">l'ouverture (A)</button><button id="mode-S">la vitesse (S)</button></div>
+    <select id="val"></select>
+  </div>
+
+  <div class="card">
+    <h2>Réglage conseillé</h2>
+    <div class="result" id="result">—</div>
+    <p class="center small mut" id="result-sub"></p>
+    <div id="warns"></div>
+    <div id="expo-night" hidden></div>
+    <div class="dof" id="dof"></div>
+    <details class="more"><summary>💡 Conseils <span class="cam">a6400</span></summary><ul id="tips"></ul></details>
+    <details class="more"><summary>⇄ Combinaisons équivalentes <span class="mut" id="equiv-iso"></span></summary><table id="equiv"></table>
+    <p class="small mut">Mode <b>M</b> : règle ces valeurs directement. Mode <b>A</b> ou <b>S</b> : ton <span class="cam">a6400</span> mesure lui-même, ajuste surtout la <b>correction d'exposition</b> (molette, ±5 IL).</p></details>
+  </div>
+</section>
+
+<!-- ============ ONGLET FLASH ============ -->
+<section id="tab-flash" class="tab">
+  <div class="card">
+    <h2>Mon flash</h2>
+    <select id="fl-model"></select>
+    <div id="fl-custom-box" hidden>
+      <div class="f2">
+        <label>Nombre guide (m, ISO 100)<input type="number" id="fl-cgn" inputmode="decimal" placeholder="ex. 36"></label>
+        <label>Mesuré à (zoom)<select id="fl-czref"><option value="0">Tête fixe</option><option value="50">50 mm</option><option value="105">105 mm</option><option value="200">200 mm</option></select></label>
+      </div>
+      <p class="small mut" style="margin:4px 0 0">Le nombre guide figure sur la fiche technique, souvent avec la position de zoom (ex. « GN 36 à 105 mm »).</p>
+    </div>
+    <div id="fl-zoom-box"><label>Zoom de la tête<select id="fl-zoom"></select></label></div>
+    <p class="small mut" id="fl-gn-info" style="margin:6px 0 0"></p>
+    <div id="fl-main">
+    <div class="seg" id="seg-ctx"><button data-ctx="int">🏠 Intérieur</button><button data-ctx="ext">🌅 Contre-jour</button><button data-ctx="nuit">🌃 Portrait de nuit</button></div>
+    <div class="seg" id="seg-flash" style="margin-top:8px"><button data-fm="appareil">Sur l'appareil</button><button data-fm="rebond">Rebond</button><button data-fm="deporte">Déporté</button></div>
+    <div id="fl-mod-box"><label>Modificateur<select id="fl-mod"></select></label></div>
+    <div id="fl-sil-box"><label>Perte de lumière de ton silicone<select id="fl-sil"></select></label>
+      <p class="small mut" style="margin:4px 0 0">−1 IL par défaut. Si tes photos avec le silicone sortent toujours trop sombres (ou trop claires) avec la puissance conseillée, ajuste cette valeur une fois : l'app s'en souviendra.</p></div>
+    <div class="f2">
+      <label id="fl-dist-lab">Flash → sujet (m)<input type="number" id="fl-dist" min="0.3" max="20" step="0.1" inputmode="decimal"></label>
+      <label id="fl-bg-lab">Sujet → fond (m)<input type="number" id="fl-bg" min="0" max="30" step="0.1" inputmode="decimal"></label>
+    </div>
+    <div id="fl-ceil-box"><label>Hauteur du plafond (m)<input type="number" id="fl-height" min="2" max="8" step="0.1" inputmode="decimal"></label></div>
+    <div id="fl-two-box">
+      <label class="check"><input type="checkbox" id="fl-two">Ajouter un 2ᵉ flash (groupe B, débouchage)</label>
+      <div id="fl-b-box">
+        <div class="f2">
+          <label>Flash B → sujet (m)<input type="number" id="fl-bdist" min="0.3" max="20" step="0.1" inputmode="decimal"></label>
+          <label>Modificateur B<select id="fl-bmod"></select></label>
+        </div>
+        <label>Modèle du flash B<select id="fl-bmodel"></select></label>
+        <label>Rapport principal / débouchage</label>
+        <div class="seg" id="seg-ratio"><button data-r="1">2:1 doux</button><button data-r="2">4:1 marqué</button><button data-r="3">8:1 dramatique</button></div>
+      </div>
+    </div>
+    <svg id="fl-diagram" viewBox="0 0 300 150" style="width:100%;margin-top:12px"></svg>
+    </div>
+  </div>
+
+  <div id="fl-results">
+  <div class="card">
+    <h2>Appareil et pièce</h2>
+    <p class="small mut" style="margin:0" id="fl-lens"></p>
+    <div class="f2">
+      <label>Ouverture<select id="fl-ap"></select></label>
+      <label id="fl-iso-lab">ISO<select id="fl-iso"></select></label>
+    </div>
+    <div id="fl-in-box">
+      <label>Lumière de la pièce<select id="fl-amb"></select></label>
+      <button id="btn-meter-flash">📷 Mesurer la pièce avec le Sony</button>
+      <label>Arrière-plan</label>
+      <div class="seg" id="seg-look"><button data-look="nat">Ambiance naturelle</button><button data-look="sombre">Fond sombre</button></div>
+    </div>
+    <div id="fl-night-box">
+      <label>Lumière du décor (ville, illuminations, ciel)<select id="fl-n-ev"></select></label>
+      <button id="btn-meter-night">📷 Mesurer le décor avec le Sony</button>
+      <label>Le décor derrière ton modèle</label>
+      <div class="seg" id="seg-nlook"><button data-nl="-2">Sombre</button><button data-nl="-1">Naturel</button><button data-nl="0">Lumineux</button></div>
+      <label class="check"><input type="checkbox" id="fl-n-tripod">Je suis sur trépied</label>
+      <label>ISO maximum<select id="fl-n-isomax"></select></label>
+      <p class="small mut" style="margin:6px 0 0">Le flash éclaire ton modèle et le fige ; la <b>vitesse</b> et les <b>ISO</b> règlent la lumière du décor derrière lui.</p>
+    </div>
+    <div id="fl-out-box">
+      <label>Lumière de la scène (ciel, arrière-plan)<select id="fl-out-ev"></select></label>
+      <button id="btn-meter-out">📷 Mesurer la scène avec le Sony</button>
+      <label>Intensité du débouchage</label>
+      <div class="seg" id="seg-fill"><button data-fill="-1.7">Discret</button><button data-fill="-1">Naturel</button><button data-fill="0">Équilibré</button></div>
+      <p class="small mut" style="margin:6px 0 0">Le soleil derrière ton modèle dessine un liseré dans ses cheveux ; le flash éclaire son visage, l'appareil expose le ciel. Marche aussi pour déboucher les ombres dures en plein soleil. ISO 100.</p>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>Réglage conseillé</h2>
+    <div class="center small mut" id="fl-power-lab">Puissance du flash (mode M)</div>
+    <div class="result" id="fl-power">—</div>
+    <div class="center small mut" style="margin-top:8px"><span class="cam">a6400</span> (mode M)</div>
+    <div class="result" style="font-size:22px" id="fl-cam">—</div>
+    <div id="fl-warns"></div>
+    <div class="dof" id="fl-info"></div>
+    <h3>Étapes</h3>
+    <ol id="fl-steps" style="margin:0;padding-left:20px"></ol>
+    <details class="more"><summary>💡 Conseils</summary><ul id="fl-tips"></ul>
+    <p class="small mut"><span id="fl-gn-foot"></span> Les pertes des modificateurs et du rebond sont des estimations : la photo test fait foi.</p></details>
+  </div>
+  </div>
+</section>
+
+<!-- ============ ONGLET OUTILS ============ -->
+<section id="tab-night" class="tab"></section>
+
+<section id="tab-tools" class="tab">
+  <div class="tiles" id="tool-tiles"></div>
+  <details class="card tool" id="tool-astro"><summary>🌌 Nuit &amp; étoiles</summary><div class="tool-body">
+    <div class="f2">
+      <label>Objectif<select id="as-lens"></select></label>
+      <label>Ouverture<select id="as-ap"></select></label>
+    </div>
+    <div id="as-focal-box"><label>Focale : <b id="as-focal-val"></b><input type="range" id="as-focal"></label></div>
+    <div class="result" id="as-result">—</div>
+    <p class="center small mut" id="as-sub"></p>
+    <div class="dof" id="as-night"></div>
+    <h3>Réglages et conseils</h3><ul id="as-tips"></ul>
+  </div></details>
+
+  <details class="card tool" id="tool-nd"><summary>⏳ Pose longue (filtre ND)</summary><div class="tool-body">
+    <label>Vitesse mesurée sans filtre<select id="nd-base"></select></label>
+    <div class="f2">
+      <label>Filtre 1<select id="nd-1"></select></label>
+      <label>Filtre 2 (empilé)<select id="nd-2"></select></label>
+    </div>
+    <div class="result" id="nd-result">—</div>
+    <p class="center small mut" id="nd-sub"></p>
+    <div class="center" style="font-size:52px;font-weight:800;font-variant-numeric:tabular-nums;margin:8px 0" id="nd-timer">0:00</div>
+    <div class="btns"><button class="primary" id="nd-start">▶︎ Démarrer le chrono</button><button id="nd-stop">■ Arrêter</button></div>
+    <h3>Quel effet ?</h3>
+    <ul class="small"><li>1/4 – 1 s : eau en mouvement, légèrement filée</li><li>2 – 10 s : cascades et vagues « soyeuses »</li><li>30 s – 2 min : mer lisse, nuages filés</li><li>2 min et plus : passants effacés d'une place</li></ul>
+    <ul id="nd-tips"></ul>
+  </div></details>
+
+  <details class="card tool" id="tool-tl"><summary>🎞️ Timelapse</summary><div class="tool-body">
+    <div class="f2">
+      <label>Durée de la scène (min)<input type="number" id="tl-event" min="1" max="1440" inputmode="numeric" value="60"></label>
+      <label>Durée de la vidéo (s)<input type="number" id="tl-video" min="1" max="600" inputmode="numeric" value="10"></label>
+    </div>
+    <label>Images par seconde de la vidéo<select id="tl-fps"><option value="24">24 i/s</option><option value="25" selected>25 i/s</option><option value="30">30 i/s</option></select></label>
+    <div class="result" id="tl-result">—</div>
+    <div class="dof" id="tl-info"></div>
+    <ul id="tl-tips"></ul>
+  </div></details>
+
+  <details class="card tool" id="tool-wb"><summary>🌡️ Balance des blancs</summary><div class="tool-body">
+    <label>Source de lumière<select id="wb-src"></select></label>
+    <div class="result" id="wb-result">—</div>
+    <div class="dof" id="wb-info"></div>
+    <p class="small mut">Astuce créative : règle une température <b>plus haute</b> que la source pour réchauffer l'image, <b>plus basse</b> pour la refroidir.</p>
+  </div></details>
+
+  <details class="card tool" id="tool-log"><summary>📓 Carnet de prises de vue</summary><div class="tool-body">
+    <label>Lieu ou titre<input type="text" id="log-title" placeholder="ex. Portrait Léa, parc"></label>
+    <label>Note<textarea id="log-note" rows="3" style="font:inherit;font-size:16px;color:var(--txt);background:#11131a;border:1px solid var(--line);border-radius:10px;padding:10px;width:100%;margin-top:6px" placeholder="Ce qui a marché, ce qu'il faut changer…"></textarea></label>
+    <label class="check"><input type="checkbox" id="log-settings" checked>Joindre les réglages actuels (Expo et Flash)</label>
+    <button class="primary" id="log-add">Ajouter au carnet</button>
+    <div id="log-list" style="margin-top:12px"></div>
+    <button id="log-export">Exporter le carnet (texte)</button>
+  </div></details>
+
+  <details class="card tool" id="tool-help"><summary>📘 Aide-mémoire Sony</summary><div class="tool-body">
+    <p class="small mut" style="margin-top:0">Les noms des menus peuvent varier selon le boîtier, la langue et la version du logiciel (les modèles récents comme l'a6700 ou l'a7 IV ont des menus réorganisés). Astuce : ajoute tes réglages favoris dans « Mon Menu ».</p>
+    <div id="help-list"></div>
+  </div></details>
+</section>
+
+<!-- ============ ONGLET NIVEAU ============ -->
+<section id="tab-level" class="tab">
+  <button class="back" data-back="tools">‹ Outils</button>
+  <div class="card center">
+    <p class="mut small" style="margin-top:0">Pose l'iPhone <b>à plat</b> sur ton <span class="cam">a6400</span> ou sur le plateau du trépied pour le mettre de niveau.</p>
+    <div id="level"><div class="h"></div><div class="v"></div><div class="ring"></div><div id="bubble"></div></div>
+    <div class="grid2">
+      <div><span>Avant / arrière</span><b id="lv-b">—</b></div>
+      <div><span>Gauche / droite</span><b id="lv-g">—</b></div>
+    </div>
+    <button class="primary" id="btn-sensors2" hidden>Activer les capteurs</button>
+    <div class="btns"><button id="btn-calib">Calibrer (zéro ici)</button><button id="btn-reset">Réinitialiser</button></div>
+  </div>
+</section>
+
+<!-- ============ ONGLET MATÉRIEL ============ -->
+<section id="tab-gear" class="tab">
+  <button class="back" data-back="prev">‹ Retour</button>
+  <div class="card">
+    <h2>Mon boîtier</h2>
+    <div id="body-specs"></div>
+    <label>Changer de boîtier<select id="body-sel"></select></label>
+    <div id="body-custom" hidden>
+      <label>Nom<input type="text" id="bc-name" placeholder="ex. Sony a6400 de Paul"></label>
+      <div class="f2">
+        <label>Capteur<select id="bc-sensor"><option value="apsc">APS-C (×1,5)</option><option value="ff">Plein format</option></select></label>
+        <label>Mégapixels<input type="number" id="bc-mpx" inputmode="numeric" placeholder="24"></label>
+      </div>
+      <div class="f2">
+        <label>ISO max<input type="number" id="bc-iso" inputmode="numeric" placeholder="32000"></label>
+        <label>Vitesse max<select id="bc-tfast"><option value="4000">1/4000 s</option><option value="8000">1/8000 s</option></select></label>
+      </div>
+      <div class="f2">
+        <label>Synchro flash<select id="bc-sync"><option value="30">1/30 s</option><option value="160" selected>1/160 s</option><option value="200">1/200 s</option><option value="250">1/250 s</option></select></label>
+        <label>Stabilisation boîtier<select id="bc-ibis"><option value="0">Aucune</option><option value="4">≈ 4 IL</option><option value="5">≈ 5 IL</option><option value="6">≈ 6 IL</option><option value="7">≈ 7 IL</option><option value="8">≈ 8 IL</option></select></label>
+      </div>
+      <label class="check"><input type="checkbox" id="bc-eonly">Obturateur électronique seulement</label>
+    </div>
+    <button class="primary" id="btn-body" hidden>Utiliser ce boîtier</button>
+    <p class="small mut" style="margin:6px 0 0">Toute l'app s'adapte au boîtier : format, ISO, vitesses, synchro flash, stabilisation, règle des étoiles.</p>
+  </div>
+
+  <div class="card">
+    <h2>Mes objectifs</h2>
+    <div id="lens-list"></div>
+  </div>
+
+  <div class="card">
+    <h2>Mes filtres</h2>
+    <label class="check"><input type="checkbox" id="mf-vnd">ND variable 2–400 (1 à 8⅔ crans)</label>
+    <label class="check"><input type="checkbox" id="mf-cpl">Polariseur circulaire (CPL)</label>
+    <div id="mf-cpl-box"><label>Lumière absorbée par ton CPL<select id="mf-cpl-loss"><option value="1">≈ 1 IL</option><option value="1.33">≈ 1,3 IL</option><option value="1.5">≈ 1,5 IL (typique)</option><option value="1.67">≈ 1,7 IL</option><option value="2">≈ 2 IL</option></select></label></div>
+    <p class="small mut" style="margin:6px 0 0">Tes filtres apparaissent dans l'onglet Expo et dans l'outil Pose longue.</p>
+  </div>
+
+  <div class="card">
+    <h2>Ajouter un objectif</h2>
+    <label>Choisir dans la liste<select id="lens-browse"></select></label>
+    <button class="primary" id="btn-lens-browse">Ajouter cet objectif</button>
+    <label>…ou 🔎 rechercher (ex. « 18-135 », « sigma 56 », « fisheye »)
+      <input type="search" id="lens-search" placeholder="Nom, focale, marque…" autocomplete="off"></label>
+    <div id="lens-results"></div>
+    <details class="more" id="lens-manual"><summary>✏️ Pas dans la base ? Saisie manuelle</summary>
+    <select id="preset" hidden></select>
+    <label>Nom<input type="text" id="l-name" placeholder="ex. Sony E 18-135 mm"></label>
+    <div class="f2">
+      <label>Focale min (mm)<input type="number" id="l-fmin" inputmode="numeric" placeholder="18"></label>
+      <label>Focale max (mm)<input type="number" id="l-fmax" inputmode="numeric" placeholder="135"></label>
+    </div>
+    <p class="small mut" style="margin:4px 0 0">Focale fixe : mets la même valeur dans les deux.</p>
+    <div class="f2">
+      <label>Ouverture max (focale min)<input type="number" id="l-nw" step="0.1" inputmode="decimal" placeholder="3.5"></label>
+      <label>Ouverture max (focale max)<input type="number" id="l-nt" step="0.1" inputmode="decimal" placeholder="5.6"></label>
+    </div>
+    <label>Ouverture min (f/)<input type="number" id="l-nmin" step="1" inputmode="numeric" value="22"></label>
+    <label class="check"><input type="checkbox" id="l-oss">Stabilisé (OSS, VC, OS…)</label>
+    <label class="check"><input type="checkbox" id="l-mf">Mise au point manuelle (objectif sans contacts)</label>
+    <label>Format<select id="l-fmt"><option value="apsc">APS-C</option><option value="ff">Plein format (FE)</option></select></label>
+    <p class="warn" id="l-err" hidden></p>
+    <button class="primary" id="btn-add-lens">Ajouter l'objectif</button></details>
+  </div>
+</section>
+
+<div class="sheet" id="meter-sheet" hidden>
+  <div class="card">
+    <h2>📷 Mesure du Sony</h2>
+    <p class="small mut" style="margin-top:0" id="m-help"></p>
+    <div class="f2">
+      <label>Ouverture<select id="m-ap"></select></label>
+      <label>Vitesse<select id="m-sp"></select></label>
+    </div>
+    <div class="f2">
+      <label>ISO<select id="m-iso"></select></label>
+      <label>Correction / M.M.<select id="m-comp"></select></label>
+    </div>
+    <p class="small mut" style="margin:6px 0 0">Correction : la valeur réglée en mode A. En mode M, recopie l'indicateur M.M. affiché (ex. +0,7). Sinon laisse 0.</p>
+    <div class="row" style="margin-top:8px"><span>Lumière mesurée</span><b id="m-ev">—</b></div>
+    <p class="small mut" id="m-desc" style="margin:4px 0 0"></p>
+    <div class="btns"><button id="m-cancel">Annuler</button><button class="primary" id="m-ok">Utiliser cette mesure</button></div>
+  </div>
+</div>
+
+<nav>
+  <button data-tab="sun" class="on"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>Soleil</button>
+  <button data-tab="expo"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M14.3 3.3L9 12.5M20.7 9.7l-9.4.1M18 19.2l-5-8.9M9.7 20.7l4.6-8M3.3 14.3l9.4-.2M6 4.8l5 8.9"/></svg>Expo</button>
+  <button data-tab="flash"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M13 2L4 14h7l-1 8 9-12h-7z"/></svg>Flash</button>
+  <button data-tab="night"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/><path d="M17 3v3M15.5 4.5h3"/></svg>Nuit</button>
+  <button data-tab="map"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M9 4L3 6v14l6-2 6 2 6-2V4l-6 2z"/><path d="M9 4v14M15 6v14"/></svg>Carte</button>
+  <button data-tab="tools"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg>Outils</button>
+</nav>
+
+<script src="db.js"></script>
+<script>
+"use strict";
+const $ = id => document.getElementById(id);
+const store = {
+  get(k, d) { try { const v = localStorage.getItem('lumiere.' + k); return v == null ? d : JSON.parse(v); } catch (e) { return d; } },
+  set(k, v) { try { localStorage.setItem('lumiere.' + k, JSON.stringify(v)); } catch (e) {} }
+};
+const fr = n => String(n).replace('.', ',');
+const norm180 = a => ((a % 360) + 540) % 360 - 180;
+const CARD = ['N','NNE','NE','ENE','E','ESE','SE','SSE','S','SSO','SO','OSO','O','ONO','NO','NNO'];
+const cardinal = a => CARD[Math.round(((a % 360) + 360) % 360 / 22.5) % 16];
+const hhmm = d => d ? d.toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' }) : '—';
+const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+let dirty = true;
+
+/* ================= BOÎTIER ET OBJECTIFS ================= */
+let BODY = makeBody(store.get('body', null));
+const CAM = BODY.short; // nom court du boîtier, utilisé dans les textes
+const PRESETS = LENS_DB;
+// Les objectifs de l'utilisateur, ajoutés automatiquement au premier lancement
+const MY_LENSES = [
+  { id: 'my-1650', name: 'Sony E PZ 16-50 mm f/3.5-5.6 OSS II', fmin: 16, fmax: 50, nw: 3.5, nt: 5.6, nmin: 22, oss: true , fmt: 'apsc'},
+  { id: 'my-viltrox35', name: 'Viltrox AF 35 mm f/1.7', fmin: 35, fmax: 35, nw: 1.7, nt: 1.7, nmin: 16, oss: false , fmt: 'apsc'},
+  { id: 'my-55210', name: 'Sony E 55-210 mm f/4.5-6.3 OSS', fmin: 55, fmax: 210, nw: 4.5, nt: 6.3, nmin: 22, oss: true , fmt: 'apsc'},
+  { id: 'my-7a6', name: '7Artisans 6 mm f/2 Fisheye', fmin: 6, fmax: 6, nw: 2, nt: 2, nmin: 16, oss: false, mf: true , fmt: 'apsc'}
+];
+const FALLBACK = Object.assign({ id: 'kit' }, BODY.sensor === 'ff' ? LENS_DB.find(l => /28-70 mm f\/3.5/.test(l.name)) : LENS_DB[0]);
+let lenses = store.get('lenses', []);
+// (le matériel de chaque utilisateur se choisit à l'écran d'accueil, voir share.js)
+
+const APERTURES = [1.2,1.4,1.6,1.8,2,2.2,2.5,2.8,3.2,3.5,4,4.5,5,5.6,6.3,7.1,8,9,10,11,13,14,16,18,20,22,25,29,32];
+const SPEEDS = [30,25,20,15,13,10,8,6,5,4,3.2,2.5,2,1.6,1.3,1,0.8,0.6,0.5,0.4,0.3].map(s => [s, fr(s) + ' s'])
+  .concat([4,5,6,8,10,13,15,20,25,30,40,50,60,80,100,125,160,200,250,320,400,500,640,800,1000,1250,1600,2000,2500,3200,4000,5000,6400,8000].map(n => [1 / n, '1/' + n + ' s']))
+  .filter(x => x[0] >= BODY.tFast * 0.99);
+const ISOS = [80,100,125,160,200,250,320,400,500,640,800,1000,1250,1600,2000,2500,3200,4000,5000,6400,8000,10000,12800,16000,20000,25600,32000,40000,51200,64000,80000,102400]
+  .filter(i => i >= Math.max(100, BODY.isoMin) && i <= BODY.isoMax);
+const nearestIdx = (arr, v, get) => { let bi = 0, bd = Infinity; arr.forEach((x, i) => { const d = Math.abs(Math.log(get(x)) - Math.log(v)); if (d < bd) { bd = d; bi = i; } }); return bi; };
+const snapSpeed = t => SPEEDS[nearestIdx(SPEEDS, t, s => s[0])];
+
+function lensLabel(l) {
+  const f = l.fmin === l.fmax ? l.fmin + ' mm' : l.fmin + '-' + l.fmax + ' mm';
+  const n = l.nw === l.nt ? 'f/' + fr(l.nw) : 'f/' + fr(l.nw) + '-' + fr(l.nt);
+  return f + ' ' + n;
+}
+function curLens() { return lenses.find(l => l.id === ex.lensId) || lenses[0] || FALLBACK; }
+// Filtres de l'utilisateur
+const VND_POS = [[1, 'ND2'], [2, 'ND4'], [3, 'ND8'], [4, 'ND16'], [5, 'ND32'], [6, 'ND64'], [7, 'ND128'], [8, 'ND256'], [8.64, 'ND400']];
+const isFredoKit = store.get('myLensesV1', false) || (lenses.some(l => /7Artisans 6 mm/.test(l.name)) && lenses.some(l => /Viltrox AF 35 mm f\/1\.7/.test(l.name)));
+let myFilters = Object.assign({ vnd: isFredoKit, cpl: isFredoKit, cplLoss: 1.5 }, store.get('filters', {}));
+const vndLabel = st => { const p = VND_POS.find(x => x[0] >= st - 0.05) || VND_POS[VND_POS.length - 1]; return p[1]; };
+const vndTip = stops => myFilters.vnd ? (stops > 8.8 ? ' Même ton ND variable au maximum (ND400) ne suffit pas.' : ` Ton ND variable fait l'affaire : règle-le sur <b>${vndLabel(stops)}</b>.`) : '';
+// Ouverture max à une focale donnée (zooms à ouverture variable)
+function maxApAt(l, f) {
+  if (l.fmax <= l.fmin || l.nw === l.nt) return l.nw;
+  const r = Math.log(f / l.fmin) / Math.log(l.fmax / l.fmin);
+  const n = Math.exp(Math.log(l.nw) + Math.max(0, Math.min(1, r)) * (Math.log(l.nt) - Math.log(l.nw)));
+  return APERTURES.find(a => a >= n - 0.05) || l.nt;
+}
+function apsFor(l, f) {
+  const mx = maxApAt(l, f);
+  const list = APERTURES.filter(a => a > mx + 0.01 && a <= l.nmin + 0.01);
+  return [mx].concat(list);
+}
+// Objectif APS-C sur boîtier plein format : l'appareil passe en recadrage APS-C (×1,5)
+const effCrop = l => (BODY.crop === 1 && l && l.fmt === 'apsc') ? 1.5 : BODY.crop;
+// Vitesse limite à main levée : 1/(focale équiv.), × gain de stabilisation (estimé prudemment)
+const stabGain = l => Math.max(l.oss ? 4 : 1, BODY.ibis ? Math.pow(2, Math.round(BODY.ibis * 0.6)) : 1);
+const shakeLimit = (l, f) => (1 / (f * effCrop(l))) * stabGain(l);
+
+/* ================= ÉTAT ================= */
+let ex = Object.assign({ ev: 45, comp: 0, mode: 'portrait', lensId: null, focal: 35, dist: 2, tripod: false, iso: 100, prio: 'A', ap: 8, sp: 1 / 250 }, store.get('expo2', {}));
+
+/* ================= ONGLETS ================= */
+function showTab(name) {
+  document.querySelectorAll('nav button').forEach(x => x.classList.toggle('on', x.dataset.tab === name));
+  document.querySelectorAll('.tab').forEach(t => t.classList.toggle('active', t.id === 'tab-' + name));
+  window.scrollTo(0, 0);
+  if (name === 'flash') renderFlash();
+  if (name === 'expo') renderExpo();
+}
+document.querySelectorAll('nav button').forEach(b => b.addEventListener('click', () => showTab(b.dataset.tab)));
+function setMode(m) { ex.mode = m; renderAll(); }
+document.querySelectorAll('#seg-sun button, #seg-expo button').forEach(b => b.addEventListener('click', () => setMode(b.dataset.mode)));
+
+/* ================= SOLEIL ================= */
+const RAD = Math.PI / 180, DAY = 86400000;
+function sunPos(date, lat, lng) {
+  const d = date.valueOf() / DAY - 0.5 + 2440588 - 2451545;
+  const M = RAD * (357.5291 + 0.98560028 * d);
+  const C = RAD * (1.9148 * Math.sin(M) + 0.02 * Math.sin(2 * M) + 0.0003 * Math.sin(3 * M));
+  const L = M + C + RAD * 102.9372 + Math.PI;
+  const e = RAD * 23.4397;
+  const dec = Math.asin(Math.sin(e) * Math.sin(L));
+  const ra = Math.atan2(Math.sin(L) * Math.cos(e), Math.cos(L));
+  const phi = RAD * lat;
+  const H = RAD * (280.16 + 360.9856235 * d) + RAD * lng - ra;
+  const alt = Math.asin(Math.sin(phi) * Math.sin(dec) + Math.cos(phi) * Math.cos(dec) * Math.cos(H));
+  const az = Math.atan2(Math.sin(H), Math.cos(H) * Math.sin(phi) - Math.tan(dec) * Math.cos(phi));
+  return { alt: alt / RAD, az: ((az / RAD + 180) % 360 + 360) % 360 };
+}
+let eventsCache = { key: '', ev: null };
+function dayEvents(date, lat, lng) {
+  const start = new Date(date); start.setHours(0, 0, 0, 0);
+  const key = start.toDateString() + lat.toFixed(2) + lng.toFixed(2);
+  if (eventsCache.key === key) return eventsCache.ev;
+  const th = [-6, -4, -0.833, 6], ev = {};
+  let prev = sunPos(start, lat, lng).alt;
+  for (let m = 1; m <= 1440; m++) {
+    const a = sunPos(new Date(start.getTime() + m * 60000), lat, lng).alt;
+    for (const h of th) {
+      if ((prev < h) !== (a < h)) {
+        const k = (a > prev ? 'up' : 'down') + h;
+        if (!ev[k]) ev[k] = new Date(start.getTime() + (m - 1 + (h - prev) / (a - prev)) * 60000);
+      }
+    }
+    prev = a;
+  }
+  eventsCache = { key, ev };
+  return ev;
+}
+
+function classify(rel, alt) {
+  const a = Math.abs(rel), side = rel > 0 ? 'à droite' : 'à gauche';
+  if (alt < -6) return { key: 'nuit', name: 'Nuit', sub: 'Le soleil est couché', comp: 0,
+    tips: ['Lumière artificielle ou pose longue.', 'Trépied + retardateur 2 s pour éviter le flou.', `Ton ${CAM} reste propre jusqu'à environ ISO ${BODY.isoGood / 2}–${BODY.isoGood}.`] };
+  if (alt < 0) return { key: 'crep', name: 'Lumière diffuse', sub: 'Crépuscule / heure bleue', comp: 0,
+    tips: ['Lumière douce, sans ombres marquées.', 'Peu de lumière : trépied, ou objectif OSS + ISO plus élevés (pas de stabilisation dans le boîtier).', 'Le bleu du ciel se garde mieux en sous-exposant légèrement (−0,3 IL).'] };
+  if (a <= 30) return { key: 'contre', name: 'Contre-jour', sub: 'Soleil face à toi, derrière le sujet', comp: 1.7,
+    tips: ['<b>Silhouette</b> : −1 à −2 IL, expose pour le ciel.', '<b>Sujet détaillé</b> : +1,5 à +2 IL, ou mesure <b>spot</b> sur le sujet.', 'Pare-soleil (risque de flare) et ne fixe pas le soleil dans le viseur.'] };
+  if (a <= 75) return { key: 'arriere', name: 'Trois-quarts arrière', sub: 'Soleil ' + side + ', derrière le sujet', comp: 0.7,
+    tips: ['Joli liseré lumineux sur les contours.', 'Le sujet est un peu dans l\'ombre : +0,7 à +1 IL ou mesure spot.', 'Pare-soleil conseillé.'] };
+  if (a <= 105) return { key: 'laterale', name: 'Lumière latérale', sub: 'Soleil ' + side, comp: -0.3,
+    tips: ['Fort relief et textures marquées, contraste élevé.', 'Protège les hautes lumières : −0,3 à −0,7 IL, vérifie les zébras.'] };
+  if (a <= 150) return { key: 'avant', name: 'Trois-quarts avant', sub: 'Soleil ' + side + ', dans ton dos', comp: 0,
+    tips: ['La lumière la plus flatteuse : bon modelé et relief.', 'Mesure multizone, 0 à −0,3 IL.'] };
+  return { key: 'face', name: 'Lumière de face', sub: 'Soleil dans ton dos', comp: 0,
+    tips: ['Lumière plate, peu de relief, mais exposition facile.', 'Attention à ton ombre dans le cadre.'] };
+}
+const MODE_SUN = {
+  contre: { portrait: [1.7, 'Portrait : expose pour le visage (+1,7 IL ou mesure spot sur le visage), ou débouche au flash (vitesse de synchro maximum).'],
+            paysage: [-0.7, 'Paysage : expose pour le ciel (−0,7 à −1 IL), mesure « Hautes lumières », ou bracketing 3 vues ±1 IL.'] },
+  arriere: { portrait: [1, 'Portrait : superbe liseré dans les cheveux ; +1 IL pour éclaircir le visage, réflecteur devant.'],
+             paysage: [-0.3, 'Paysage : contraste fort, surveille les zébras sur le ciel.'] },
+  laterale: { portrait: [0, 'Portrait : un côté du visage est dans l\'ombre ; réflecteur, ou tourne ton modèle un peu vers la lumière.'],
+              paysage: [-0.3, 'Paysage : la meilleure lumière pour les reliefs ; le polariseur est au maximum à 90° du soleil.'] },
+  avant: { portrait: [0, 'Portrait : lumière idéale, active l\'Eye AF et c\'est parti.'],
+           paysage: [-0.3, 'Paysage : couleurs saturées et ciel bien bleu.'] },
+  face: { portrait: [0, 'Portrait : ton modèle va plisser les yeux ; tourne-le de 45° ou cherche l\'ombre.'],
+          paysage: [0, 'Paysage : couleurs vives mais peu de relief.'] }
+};
+function altitudeTips(alt) {
+  if (alt > 50) return ['☀️ Soleil haut : lumière dure. ' + (ex.mode === 'portrait' ? 'Mets ton modèle à l\'ombre ou débouche au réflecteur.' : 'Les paysages manquent de relief, reviens à l\'heure dorée.')];
+  if (alt >= 0 && alt < 6) return ['🌅 Heure dorée : lumière chaude et douce. Balance des blancs « Lumière du jour » ou « Nuageux ».'];
+  return [];
+}
+
+/* ================= CAPTEURS ================= */
+let activeSpot = null, lastLight = null;
+let lat = null, lng = null, heading = null, beta = null, gamma = null;
+let gotOrientation = false, compassAcc = null, attached = false;
+let manualHeading = store.get('manualHeading', 0);
+const saved = store.get('loc', null);
+let gps = saved ? Object.assign({ stale: true }, saved) : null, gpsWatch = null;
+if (saved) { lat = saved.lat; lng = saved.lng; }
+function eventsCacheReset() { if (typeof eventsCache !== 'undefined') eventsCache.key = ''; }
+const needsPermission = typeof DeviceOrientationEvent !== 'undefined' && typeof DeviceOrientationEvent.requestPermission === 'function';
+
+function onOrient(e) {
+  let h = null;
+  if (typeof e.webkitCompassHeading === 'number' && !isNaN(e.webkitCompassHeading)) { h = e.webkitCompassHeading; if (e.beta != null && e.beta > 100) h = (h + 180) % 360; compassAcc = e.webkitCompassAccuracy; } // iOS : boussole retournée quand le téléphone penche en arrière
+  else if (e.absolute && e.alpha != null) h = (360 - e.alpha) % 360;
+  if (h != null) { gotOrientation = true; heading = heading == null ? h : (heading + norm180(h - heading) * 0.25 + 360) % 360; }
+  if (e.beta != null) { beta = e.beta; gamma = e.gamma; }
+  dirty = true;
+}
+function attachOrientation() {
+  if (attached) return; attached = true;
+  window.addEventListener('deviceorientationabsolute', onOrient);
+  window.addEventListener('deviceorientation', onOrient);
+  setTimeout(() => { if (!gotOrientation) { $('manual-heading').hidden = false; dirty = true; } }, 2500);
+}
+function requestLocation() {
+  if (!('geolocation' in navigator)) { $('perm-msg').textContent = 'Géolocalisation indisponible sur cet appareil.'; return; }
+  $('perm-msg').textContent = 'Recherche de ta position…';
+  if (gpsWatch != null) navigator.geolocation.clearWatch(gpsWatch);
+  gpsWatch = navigator.geolocation.watchPosition(p => {
+    const c = p.coords;
+    gps = { lat: c.latitude, lng: c.longitude, acc: c.accuracy, alt: c.altitude, t: Date.now() };
+    store.set('loc', gps); store.set('gpsOk', true);
+    if (!activeSpot) { const moved = lat == null || Math.abs(lat - c.latitude) + Math.abs(lng - c.longitude) > 1e-5; lat = c.latitude; lng = c.longitude; if (moved) eventsCacheReset(); }
+    if (window.onLocationUpdate) window.onLocationUpdate();
+    $('perm-msg').textContent = ''; dirty = true;
+  }, () => {
+    $('perm-msg').textContent = lat != null ? 'Position non mise à jour, j\'utilise la dernière connue.' :
+      'Position refusée. Autorise-la dans Réglages → Confidentialité → Service de localisation → Safari.';
+  }, { enableHighAccuracy: true, timeout: 20000, maximumAge: 0 });
+}
+async function enableSensors() {
+  try {
+    if (needsPermission) {
+      const r = await DeviceOrientationEvent.requestPermission();
+      if (r === 'granted') attachOrientation();
+      else { $('manual-heading').hidden = false; }
+    } else attachOrientation();
+  } catch (e) { $('manual-heading').hidden = false; }
+  requestLocation();
+  $('btn-sensors').textContent = 'Mettre à jour ma position';
+  $('btn-sensors2').hidden = true;
+}
+$('btn-sensors').addEventListener('click', enableSensors);
+$('btn-sensors2').addEventListener('click', enableSensors);
+if (!needsPermission) attachOrientation(); else $('btn-sensors2').hidden = false;
+$('heading-range').value = manualHeading;
+$('heading-range').addEventListener('input', e => { manualHeading = +e.target.value; store.set('manualHeading', manualHeading); dirty = true; });
+
+let when = null;
+const toLocalInput = d => new Date(d.getTime() - d.getTimezoneOffset() * 60000).toISOString().slice(0, 16);
+$('when').value = toLocalInput(new Date());
+$('when').addEventListener('change', e => { when = e.target.value ? new Date(e.target.value) : null; dirty = true; });
+$('btn-now').addEventListener('click', () => { when = null; $('when').value = toLocalInput(new Date()); dirty = true; });
+
+/* ================= CADRAN ================= */
+const NS = 'http://www.w3.org/2000/svg', dial = $('dial');
+function el(tag, attrs, parent) { const n = document.createElementNS(NS, tag); for (const k in attrs) n.setAttribute(k, attrs[k]); (parent || dial).appendChild(n); return n; }
+const CX = 150, CY = 150, R = 118;
+const pt = (ang, r) => [CX + r * Math.sin(ang * RAD), CY - r * Math.cos(ang * RAD)];
+(function buildDial() {
+  const [x1, y1] = pt(-22, 132), [x2, y2] = pt(22, 132);
+  el('path', { d: `M${CX},${CY} L${x1},${y1} A132,132 0 0 1 ${x2},${y2} Z`, fill: 'rgba(255,181,71,.13)', stroke: 'rgba(255,181,71,.5)' });
+  el('circle', { cx: CX, cy: CY, r: R, fill: 'none', stroke: '#3a3e4a', 'stroke-width': 2 });
+  el('circle', { cx: CX, cy: CY, r: R * 2 / 3, fill: 'none', stroke: '#2a2d36', 'stroke-dasharray': '3 5' });
+  el('circle', { cx: CX, cy: CY, r: R / 3, fill: 'none', stroke: '#2a2d36', 'stroke-dasharray': '3 5' });
+  const t = el('text', { x: CX, y: 12, 'text-anchor': 'middle', fill: '#ffb547', 'font-size': 11, 'font-weight': 700, 'letter-spacing': 1.5 }); t.textContent = 'SUJET';
+  const ticks = el('g', { id: 'ticks' });
+  for (let a = 0; a < 360; a += 10) {
+    const [ax, ay] = pt(a, R), [bx, by] = pt(a, R - (a % 30 ? 5 : 10));
+    el('line', { x1: ax, y1: ay, x2: bx, y2: by, stroke: a % 90 ? '#4a4f5c' : '#9aa0ad', 'stroke-width': a % 90 ? 1 : 2 }, ticks);
+  }
+  ['N', 'E', 'S', 'O'].forEach((c, i) => {
+    const n = el('text', { 'text-anchor': 'middle', 'dominant-baseline': 'central', fill: c === 'N' ? '#ff7a66' : '#cfd3dc', 'font-size': 15, 'font-weight': 700, id: 'card-' + i });
+    n.textContent = c;
+  });
+  el('line', { id: 'sunline', x1: CX, y1: CY, x2: CX, y2: CY, stroke: '#ffb547', 'stroke-width': 1.5, 'stroke-dasharray': '4 4', opacity: .7 });
+  const sun = el('g', { id: 'sun' });
+  for (let a = 0; a < 360; a += 45) el('line', { x1: Math.sin(a * RAD) * 13, y1: -Math.cos(a * RAD) * 13, x2: Math.sin(a * RAD) * 18, y2: -Math.cos(a * RAD) * 18, stroke: '#ffb547', 'stroke-width': 2.5, 'stroke-linecap': 'round' }, sun);
+  el('circle', { r: 9, fill: '#ffb547' }, sun);
+  // Lune et cœur de la Voie lactée
+  const mg = el('g', { id: 'moonmk', opacity: 0 });
+  el('circle', { r: 8, fill: '#d9dce6' }, mg); el('circle', { cx: 4, cy: -2, r: 7, fill: '#181a20' }, mg);
+  const gg = el('g', { id: 'gcmk', opacity: 0 });
+  const gt = el('text', { 'text-anchor': 'middle', 'dominant-baseline': 'central', fill: '#b9a8ff', 'font-size': 20, 'font-weight': 700 }, gg); gt.textContent = '✦';
+  el('circle', { cx: CX, cy: CY, r: 4, fill: '#eef0f4' });
+})();
+
+/* ================= RENDU SOLEIL ================= */
+let lastComp = null;
+const currentHeading = () => gotOrientation && heading != null ? heading : manualHeading;
+function fmtComp(v) { const r = Math.round(v * 10) / 10; return (r > 0 ? '+' : r < 0 ? '−' : '') + fr(Math.abs(r)) + ' IL'; }
+function renderSun() {
+  const hd = currentHeading();
+  $('heading-val').textContent = Math.round(manualHeading) + '° ' + cardinal(manualHeading);
+  $('ticks').setAttribute('transform', `rotate(${-hd} ${CX} ${CY})`);
+  [0, 90, 180, 270].forEach((c, i) => { const [x, y] = pt(c - hd, R - 22); const n = $('card-' + i); n.setAttribute('x', x); n.setAttribute('y', y); });
+  $('calib-hint').hidden = !(gotOrientation && compassAcc != null && (compassAcc < 0 || compassAcc > 25));
+  $('perm-card').hidden = lat != null && (gotOrientation || !needsPermission);
+  if (lat == null) { $('sun').setAttribute('opacity', 0); $('sunline').setAttribute('opacity', 0); return; }
+
+  const date = when || new Date();
+  const s = sunPos(date, lat, lng);
+  const rel = norm180(s.az - hd);
+  const r = s.alt >= 0 ? R * (1 - s.alt / 90) : R + 14;
+  const [sx, sy] = pt(rel, r);
+  $('sun').setAttribute('transform', `translate(${sx} ${sy})`);
+  $('sun').setAttribute('opacity', s.alt >= 0 ? 1 : .35);
+  const sl = $('sunline'); sl.setAttribute('x2', sx); sl.setAttribute('y2', sy); sl.setAttribute('opacity', s.alt >= 0 ? .7 : .2);
+
+  // Lune et Voie lactée sur le cadran (positions calculées dans tools.js)
+  if (typeof moonPos === 'function') {
+    const place = (id, p, show) => {
+      const r2 = p.alt >= 0 ? R * (1 - p.alt / 90) : R + 14, [x, y] = pt(norm180(p.az - hd), r2);
+      const n = $(id); n.setAttribute('transform', `translate(${x} ${y})`); n.setAttribute('opacity', show ? (p.alt >= 0 ? 1 : .3) : 0);
+    };
+    place('moonmk', moonPos(date, lat, lng), true);
+    place('gcmk', altAz(date, lat, lng, GC.ra, GC.dec), s.alt < -12);
+    $('dial-legend').hidden = false;
+  }
+  const L = classify(rel, s.alt);
+  lastLight = { key: L.key, alt: s.alt };
+  $('btn-sun-backflash').hidden = !((L.key === 'contre' || L.key === 'arriere') && s.alt >= 0 && ex.mode === 'portrait');
+  let comp = L.comp, compTxt = L.key === 'contre' ? '+1,7 IL (sujet) ou −1 IL (silhouette)' : null;
+  const tips = L.tips.slice();
+  const mt = MODE_SUN[L.key] && MODE_SUN[L.key][ex.mode];
+  if (mt) { comp = mt[0]; compTxt = null; tips.unshift('<b>' + mt[1] + '</b>'); }
+  lastComp = comp;
+  $('light-type').textContent = L.name;
+  $('light-sub').textContent = L.sub + (s.alt >= 0 ? ' · ' + Math.round(Math.abs(rel)) + '° de l\'axe' : '') + ' · visée ' + Math.round(hd) + '° ' + cardinal(hd);
+  $('advice').innerHTML = tips.concat(altitudeTips(s.alt)).map(t => '<li>' + t + '</li>').join('');
+  $('comp-sugg').textContent = compTxt || fmtComp(comp);
+  $('sun-alt').textContent = fr(s.alt.toFixed(0)) + '°' + (s.alt < 0 ? ' (couché)' : '');
+  $('sun-az').textContent = Math.round(s.az) + '° ' + cardinal(s.az);
+
+  const ev = dayEvents(date, lat, lng);
+  $('times-title').textContent = new Date().toDateString() === date.toDateString() ? 'Aujourd\'hui' : date.toLocaleDateString('fr-FR', { weekday: 'long', day: 'numeric', month: 'long' });
+  const rows = [
+    ['🔵 Heure bleue (matin)', hhmm(ev['up-6']) + ' – ' + hhmm(ev['up-4'])],
+    ['🟠 Heure dorée (matin)', hhmm(ev['up-4']) + ' – ' + hhmm(ev['up6'])],
+    ['🌄 Lever du soleil', hhmm(ev['up-0.833'])],
+    ['🌇 Coucher du soleil', hhmm(ev['down-0.833'])],
+    ['🟠 Heure dorée (soir)', hhmm(ev['down6']) + ' – ' + hhmm(ev['down-4'])],
+    ['🔵 Heure bleue (soir)', hhmm(ev['down-4']) + ' – ' + hhmm(ev['down-6'])]
+  ];
+  if (window.hzRows) rows.push(...window.hzRows(date, lat, lng));
+  $('times').innerHTML = rows.map(r => `<div class="row"><span>${r[0]}</span><b>${r[1]}</b></div>`).join('');
+  $('loc-info').textContent = 'Position : ' + lat.toFixed(3) + ', ' + lng.toFixed(3);
+}
+$('btn-use-comp').addEventListener('click', () => { if (lastComp == null) return; ex.comp = Math.round(lastComp * 3); renderAll(); showTab('expo'); });
+
+/* ================= CALCUL D'EXPOSITION ================= */
+const CONDITIONS = [
+  [16, 'Neige ou sable en plein soleil'], [15, 'Plein soleil, ombres nettes'], [14, 'Soleil voilé, ombres douces'],
+  [13, 'Nuageux, ombres à peine visibles'], [12, 'Ciel couvert, ou sujet à l\'ombre'], [11, 'Très couvert, ou soleil très bas'],
+  [10, 'Juste après le coucher du soleil'], [9, 'Heure bleue, ville au crépuscule'], [8, 'Intérieur lumineux, près d\'une fenêtre'],
+  [7, 'Intérieur bien éclairé'], [5, 'Intérieur le soir, lampes'], [4, 'Rue éclairée la nuit'], [2, 'Nuit, éclairage faible']
+];
+$('cond').innerHTML = CONDITIONS.map(c => `<option value="${c[0]}">${c[1]} (IL ${c[0]})</option>`).join('') + '<option value="custom">Personnalisé (curseur)</option>';
+$('iso').innerHTML = ISOS.map(i => `<option value="${i}">${i}</option>`).join('');
+$('preset').innerHTML = '<option value="">— Choisir —</option>' + PRESETS.map((p, i) => `<option value="${i}">${esc(p.name)}</option>`).join('');
+
+const ndName = stops => { const s = Math.ceil(stops - 0.05); return s >= 10 ? 'ND1000 (10 crans)' : 'ND' + Math.pow(2, s) + ' (' + s + ' cran' + (s > 1 ? 's' : '') + ')'; };
+function dof(fmm, N, sm, lens) {
+  const c = 0.03 / effCrop(lens || curLens()), s = sm * 1000, H = fmm * fmm / (N * c) + fmm;
+  const near = s * (H - fmm) / (H + s - 2 * fmm);
+  const far = s < H ? s * (H - fmm) / (H - s) : Infinity;
+  return { H: H / 1000, near: near / 1000, far: far / 1000 };
+}
+const fmtM = m => m === Infinity ? '∞' : m < 1 ? fr(Math.round(m * 100)) + ' cm' : fr(m < 10 ? m.toFixed(2) : m.toFixed(1)) + ' m';
+
+// Sujets en mouvement : vitesse minimale pour figer
+const MOTION = [
+  [1 / 250, 'Personne qui marche'], [1 / 500, 'Enfants ou animaux qui jouent'], [1 / 1000, 'Course, vélo, sport'],
+  [1 / 1000, 'Voiture, moto'], [1 / 2000, 'Oiseaux en vol, action très rapide'], [1 / 30, 'Filé : suivre le sujet, fond flou de vitesse']
+];
+// Résolution automatique (portrait / paysage / mouvement)
+function solveAuto(l, f, K100) {
+  const aps = apsFor(l, f), warns = [];
+  const tShake = shakeLimit(l, f);
+  let N, tLimit;
+  const mv = MOTION[ex.motion || 0], pan = ex.mode === 'mouvement' && mv[0] >= 1 / 60;
+  if (ex.mode === 'portrait') { N = aps[0]; tLimit = Math.min(tShake, 1 / 125); }
+  else if (ex.mode === 'mouvement') { N = aps[0]; tLimit = pan ? mv[0] : Math.min(tShake, mv[0]); }
+  else { N = aps[nearestIdx(aps, 8, a => a)]; tLimit = ex.tripod ? BODY.tLong : tShake; }
+  let iso = 100, t = N * N * 100 / (K100 * iso);
+  if (t > tLimit) {
+    const need = N * N * 100 / (K100 * tLimit);
+    iso = ISOS.find(i => i >= need * 0.97) || BODY.isoMax;
+    t = N * N * 100 / (K100 * iso);
+    if (need > BODY.isoMax * 1.1) warns.push(ex.mode === 'paysage' && !ex.tripod ? 'Pas assez de lumière à main levée : passe sur trépied.' : 'Vraiment trop sombre : ajoute de la lumière (flash, lampe) ou passe sur trépied.');
+    else if (iso > BODY.isoGood) warns.push(`ISO ${iso} : du bruit sera visible. Un trépied${ex.mode === 'portrait' ? ' ne suffira pas si ton modèle bouge' : ' permettrait de rester à ISO 100'}.`);
+  }
+  if (pan && t < tLimit / 1.2) { // filé : garder une vitesse lente en fermant le diaphragme
+    const Nneed = Math.sqrt(tLimit * K100 * iso / 100);
+    N = aps.find(a => a >= Nneed * 0.97) || aps[aps.length - 1];
+    t = N * N * 100 / (K100 * iso);
+    if (t < tLimit / 1.5) warns.push(`Trop de lumière pour un filé à ${snapSpeed(tLimit)[1]} : il faut un filtre <b>${ndName(Math.log2(tLimit / t))}</b>, sinon le fond sera moins filé.` + vndTip(Math.log2(tLimit / t)));
+  }
+  if (t < BODY.tFast / 1.1) {
+    const stops = Math.log2(BODY.tFast / t);
+    if (ex.mode === 'portrait') warns.push(`Trop de lumière pour f/${fr(N)} au ${snapSpeed(BODY.tFast)[1]} : avec un filtre <b>${ndName(stops)}</b> tu gardes le flou d'arrière-plan. Sans filtre, l'app ferme le diaphragme.` + vndTip(stops));
+    const Nneed = Math.sqrt(BODY.tFast * K100 * iso / 100);
+    N = aps.find(a => a >= Nneed * 0.97) || aps[aps.length - 1];
+    t = N * N * 100 / (K100 * iso);
+    if (t < BODY.tFast / 1.15) warns.push('Même au diaphragme minimum, c\'est trop clair : filtre ND indispensable.');
+  }
+  if (t > BODY.tLong * 1.15) warns.push('Plus de 30 s : utilise le mode Bulb avec une télécommande.');
+  return { N, t, iso, warns };
+}
+
+function renderExpo() {
+  store.set('expo2', ex);
+  const l = curLens();
+  // objectif + focale
+  $('lens').innerHTML = (lenses.length ? lenses : [FALLBACK]).map(x => `<option value="${esc(x.id)}">${esc(x.name)}</option>`).join('');
+  $('lens').value = l.id;
+  $('no-lens').hidden = lenses.length > 0;
+  const zoom = l.fmax > l.fmin;
+  ex.focal = Math.max(l.fmin, Math.min(l.fmax, ex.focal || l.fmin));
+  if (!zoom) ex.focal = l.fmin;
+  const fr_ = $('focal'); fr_.min = l.fmin; fr_.max = l.fmax; fr_.value = ex.focal;
+  $('focal-box').hidden = !zoom;
+  const f = ex.focal, eq = Math.round(f * effCrop(l));
+  $('focal-val').textContent = `${f} mm (≈ ${eq} mm équiv.) · f/${fr(maxApAt(l, f))} max`;
+  $('dist-box').hidden = ex.mode === 'paysage';
+  $('tripod-box').hidden = ex.mode === 'portrait' || ex.mode === 'mouvement';
+  $('mv-box').hidden = ex.mode !== 'mouvement';
+  $('mv-subject').innerHTML = MOTION.map((m, i) => `<option value="${i}">${m[1]} (${snapSpeed(m[0])[1]}${i === MOTION.length - 1 ? '' : ' min.'})</option>`).join('');
+  $('mv-subject').value = String(ex.motion || 0);
+  $('tripod').checked = !!ex.tripod;
+  $('libre-card').hidden = ex.mode !== 'libre';
+  document.querySelectorAll('#seg-sun button, #seg-expo button').forEach(b => b.classList.toggle('on', b.dataset.mode === ex.mode));
+
+  // scène
+  const ev100 = ex.ev / 3;
+  const c = CONDITIONS.find(c => c[0] * 3 === ex.ev);
+  $('cond').value = c ? String(c[0]) : 'custom';
+  $('ev').value = ex.ev; $('comp').value = ex.comp;
+  $('ev-val').textContent = 'IL ' + fr(Math.round(ev100 * 10) / 10);
+  const mOk = ex.measured && ex.measured.ev === ex.ev;
+  $('meter-note').hidden = !mOk;
+  if (mOk) $('meter-note').textContent = '✓ Lumière mesurée au Sony à ' + ex.measured.time + ' : IL ' + fr(Math.round(ev100 * 10) / 10);
+  $('comp-val').textContent = fmtComp(ex.comp / 3);
+  // Filtre vissé sur l'objectif
+  if (ex.filt === 'cpl' && !myFilters.cpl || ex.filt === 'vnd' && !myFilters.vnd) ex.filt = 'none';
+  const hasF = myFilters.cpl || myFilters.vnd;
+  $('filt-box').hidden = !hasF;
+  $('filt').innerHTML = '<option value="none">Aucun</option>' + (myFilters.cpl ? `<option value="cpl">Polariseur CPL (≈ −${fr(myFilters.cplLoss)} IL)</option>` : '') + (myFilters.vnd ? '<option value="vnd">ND variable 2–400</option>' : '');
+  $('filt').value = ex.filt || 'none';
+  $('vnd-box').hidden = ex.filt !== 'vnd';
+  $('vnd-pos').innerHTML = VND_POS.map(p => `<option value="${p[0]}">${p[1]} (${fr(Math.round(p[0] * 10) / 10)} cran${p[0] > 1 ? 's' : ''})</option>`).join('');
+  $('vnd-pos').value = String(ex.vnd || 3);
+  const filtStops = ex.filt === 'cpl' ? myFilters.cplLoss : ex.filt === 'vnd' ? (ex.vnd || 3) : 0;
+  const K100 = Math.pow(2, ev100 - ex.comp / 3 - filtStops); // N²/t = K100 × ISO/100 (filtre compris)
+
+  let N, t, iso, warns = [], aps = apsFor(l, f);
+  if (ex.mode === 'libre') {
+    iso = ex.iso; $('iso').value = String(iso);
+    $('mode-A').classList.toggle('on', ex.prio === 'A'); $('mode-S').classList.toggle('on', ex.prio === 'S');
+    const K = K100 * iso / 100;
+    if (ex.prio === 'A') {
+      if (!aps.some(a => Math.abs(a - ex.ap) < 0.01)) ex.ap = aps[nearestIdx(aps, ex.ap, a => a)];
+      $('val').innerHTML = aps.map(a => `<option value="${a}">f/${fr(a)}</option>`).join(''); $('val').value = String(ex.ap);
+      N = ex.ap; t = N * N / K;
+      if (t > BODY.tLong * 1.15) warns.push('Trop sombre pour 30 s : monte les ISO, ouvre davantage, ou passe en Bulb.');
+      if (t < BODY.tFast / 1.15) warns.push(`Trop de lumière pour ${snapSpeed(BODY.tFast)[1]} : ferme, baisse les ISO, ou ajoute un filtre ND.`);
+    } else {
+      $('val').innerHTML = SPEEDS.map((s, i) => `<option value="${i}">${s[1]}</option>`).join('');
+      const si = nearestIdx(SPEEDS, ex.sp, s => s[0]); $('val').value = String(si);
+      t = SPEEDS[si][0];
+      const n = Math.sqrt(t * K);
+      N = aps[nearestIdx(aps, n, a => a)];
+      if (n < aps[0] / 1.15) warns.push(`Pas assez de lumière, même à f/${fr(aps[0])} : ralentis ou monte les ISO.`);
+      if (n > aps[aps.length - 1] * 1.15) warns.push(`Trop de lumière, même à f/${fr(aps[aps.length - 1])} : accélère, baisse les ISO, ou filtre ND.`);
+    }
+  } else {
+    const r = solveAuto(l, f, K100); N = r.N; t = r.t; iso = r.iso; warns = r.warns;
+  }
+  const sp = snapSpeed(Math.min(BODY.tLong, Math.max(BODY.tFast, t)));
+  const tShake = shakeLimit(l, f);
+  if (!(ex.mode !== 'portrait' && ex.tripod) && sp[0] > tShake * 1.15)
+    warns.push(`Risque de flou de bougé (plus lent que ${snapSpeed(tShake)[1]} à ${eq} mm équiv.${l.oss ? ' avec OSS' : ', sans stabilisation'}) : trépied, appui, ou ISO plus hauts.`);
+  if (ex.mode === 'portrait' && sp[0] > 1 / 125 * 1.15) warns.push('En dessous de 1/125 s, un modèle qui bouge sera flou.');
+  if (ex.mode === 'mouvement' && MOTION[ex.motion || 0][0] < 1 / 60 && sp[0] > MOTION[ex.motion || 0][0] * 1.15) warns.push(`Vitesse trop lente pour figer ce sujet (il faudrait ${snapSpeed(MOTION[ex.motion || 0][0])[1]}) : plus de lumière ou ISO plus hauts.`);
+
+  $('result').innerHTML = `f/${fr(N)} · <em>${sp[1]}</em> · ISO ${iso}`;
+  window.lastExpo = { N, t: sp[0], iso, aps: apsFor(l, f), f, mode: ex.mode, ev: ex.ev / 3, comp: ex.comp || 0 }; if (window.onExpoResult) window.onExpoResult();
+  $('result-sub').textContent = (ex.mode === 'portrait' ? 'Portrait : ouverture max pour flouter le fond' : ex.mode === 'paysage' ? 'Paysage : ouverture optimale, ISO le plus bas' : ex.mode === 'mouvement' ? 'Mouvement : vitesse pour ' + (MOTION[ex.motion || 0][0] >= 1 / 60 ? 'un filé' : 'figer le sujet') : 'Réglage manuel') + (filtStops ? (ex.filt === 'cpl' ? ' · avec polariseur' : ' · ND variable sur ' + vndLabel(ex.vnd || 3)) : '') + ' · ' + f + ' mm';
+  try { renderExpoNight(l, f, `ISO ${iso} au ${sp[1]}`); } catch (e) { /* onglet Flash pas encore prêt au démarrage */ }
+  $('warns').innerHTML = warns.map(w => `<p class="warn">⚠️ ${w}</p>`).join('') || '<p class="okc small center">✓ Réglage réalisable' + (ex.tripod && ex.mode !== 'portrait' ? ' sur trépied' : ' à main levée') + '</p>';
+
+  // profondeur de champ
+  const tips = [];
+  if (ex.mode === 'paysage') {
+    const d = dof(f, N, 1000);
+    const H = d.H;
+    $('dof').innerHTML = `Hyperfocale à f/${fr(N)} : <b>${fmtM(H)}</b><br><span class="small">Fais la mise au point à environ ${fmtM(H)} : tout sera net de <b>${fmtM(H / 2)}</b> à l'<b>infini</b>.</span>`;
+    tips.push('Mesure « Hautes lumières » pour ne pas brûler le ciel, et bracketing 3 vues ±1 IL s\'il est très lumineux.');
+    tips.push(ex.tripod ? 'Sur trépied : retardateur 2 s' + (l.oss ? ', et coupe le stabilisateur (OSS) de l\'objectif.' : '.') : 'À main levée, cale-toi bien ; un trépied permet de rester à ISO 100.');
+    tips.push('Filtre polarisant pour un ciel plus profond et moins de reflets.');
+    if (N > 11) tips.push(`Au-delà de f/${effCrop(l) > 1 ? 11 : 16}, la diffraction adoucit l'image sur le capteur ${BODY.mpx} Mpx ; reste vers f/${effCrop(l) > 1 ? 8 : 11}.`);
+    tips.push(`Vérifie l'horizon avec l'onglet Niveau ou le niveau électronique du ${CAM}.`);
+  } else {
+    const dist = Math.max(0.2, +ex.dist || 2);
+    const d = dof(f, N, dist), depth = d.far - d.near;
+    $('dof').innerHTML = `Zone nette à ${fmtM(dist)} : <b>${depth === Infinity ? 'jusqu\'à l\'infini' : fmtM(depth)}</b><br><span class="small">de ${fmtM(d.near)} à ${fmtM(d.far)}</span>`;
+    if (ex.mode === 'portrait') {
+      if (!l.mf) tips.push(eyeAfTip());
+      if (depth < 0.06) tips.push('Zone nette très fine : vise l\'œil le plus proche de l\'objectif.');
+      if (eq < 50) tips.push(`À ${eq} mm équivalent, le visage se déforme : zoome ou passe à une focale ≥ 50 mm (≈ 75 mm équiv.).`);
+      if (depth > 1 && dist < 10) tips.push('Pour flouter davantage le fond : rapproche-toi, zoome, ou éloigne ton modèle de l\'arrière-plan.');
+      tips.push(`Flash d'appoint : ${snapSpeed(BODY.sync)[1]} maximum (synchro du ${CAM})` + (BODY.eOnly ? ', pas de HSS avec un obturateur électronique seul.' : ', sauf en Hi-Speed Sync avec un flash externe.'));
+    } else if (ex.mode === 'mouvement') {
+      if (MOTION[ex.motion || 0][0] >= 1 / 60) {
+        tips.push('Filé : suis le sujet en pivotant les hanches, déclenche pendant le mouvement et continue après. Fais-en beaucoup, peu seront parfaitement nets.');
+        tips.push(l.oss ? 'Laisse l\'OSS activé : il aide pour les filés horizontaux.' : 'Sans stabilisation, appuie-toi bien et privilégie un mouvement fluide.');
+      } else {
+        tips.push(l.mf ? 'Objectif manuel : préfocalise sur l\'endroit où passera le sujet.' : `AF-C + zone de mise au point <b>Suivi</b> : le ${CAM} suit le sujet (et ses yeux, humains ou animaux).`);
+        tips.push(`Mode d'entraînement <b>${BODY.fps >= 10 ? 'Continu Hi+' : 'Continu, à la cadence la plus rapide'}</b>${BODY.fps ? ` (jusqu'à ${BODY.fps} i/s sur le ${CAM})` : ''} : garde la meilleure image de la rafale.`);
+      }
+    } else {
+      tips.push('Zébras (niveau 100+) pour repérer les zones brûlées.');
+    }
+  }
+  // Conseils liés au filtre
+  if (filtStops && l.fmax <= 8) tips.unshift('Attention : un fisheye à lentille bombée ne peut pas recevoir de filtre vissant.');
+  if (ex.filt === 'cpl') tips.push('Polariseur : tourne-le en regardant l\'écran. Effet maximal sur le ciel à 90° du soleil ; au grand-angle, le ciel peut devenir inégal (bande sombre).');
+  if (ex.filt === 'vnd') tips.push('ND variable : évite les derniers crans (vers ND400) au grand-angle, une croix sombre en « X » peut apparaître. Les valeurs gravées sont approximatives : vérifie l\'histogramme.');
+  // Conseils propres à l'objectif
+  if (l.mf) {
+    tips.unshift('Objectif manuel : active « Décl. sans objectif » dans le menu de ton ' + CAM + ', règle l\'ouverture sur la <b>bague</b> de l\'objectif, et fais la mise au point avec le <b>focus peaking</b> et la loupe MF.');
+  }
+  if (l.fmax <= 8) {
+    const h = dof(f, Math.max(N, 5.6), 1000).H;
+    tips.unshift(`Fisheye : à f/${fr(Math.max(N, 5.6))}, mets la bague vers ${fmtM(h)} et tout sera net de ${fmtM(h / 2)} à l'infini. Garde l'horizon au centre de l'image pour qu'il reste droit, et attention à tes pieds dans le cadre.`);
+  }
+  if (l.id === 'my-55210' || /55-210/.test(l.name)) {
+    if (f >= 150 && !BODY.ibis) tips.push('Au téléobjectif, ton ' + CAM + ' n\'a pas de stabilisation dans le boîtier : garde l\'OSS activé et vise une vitesse rapide.');
+  }
+  $('tips').innerHTML = tips.map(t => '<li>' + t + '</li>').join('');
+
+  // équivalences
+  const K = K100 * iso / 100;
+  const eqN = [aps[0]].concat([1.4, 2, 2.8, 4, 5.6, 8, 11, 16, 22].filter(a => a > aps[0] + 0.05 && a <= l.nmin + 0.01));
+  $('equiv-iso').textContent = '(ISO ' + iso + ')';
+  $('equiv').innerHTML = eqN.map(n => {
+    const tt = n * n / K, ok = tt <= BODY.tLong * 1.15 && tt >= BODY.tFast / 1.15;
+    return `<tr class="${Math.abs(n - N) < 0.05 ? 'cur' : ''}"><td>f/${fr(n)}</td><td>${ok ? snapSpeed(tt)[1] : '—'}</td></tr>`;
+  }).join('');
+}
+
+/* événements expo */
+$('cond').addEventListener('change', e => { if (e.target.value !== 'custom') ex.ev = +e.target.value * 3; renderExpo(); });
+$('ev').addEventListener('input', e => { ex.ev = +e.target.value; renderExpo(); });
+$('comp').addEventListener('input', e => { ex.comp = +e.target.value; renderExpo(); });
+$('iso').addEventListener('change', e => { ex.iso = +e.target.value; renderExpo(); });
+$('lens').addEventListener('change', e => { ex.lensId = e.target.value; const l = curLens(); ex.focal = l.fmax > l.fmin ? Math.round(Math.sqrt(l.fmin * l.fmax)) : l.fmin; renderExpo(); });
+$('focal').addEventListener('input', e => { ex.focal = +e.target.value; renderExpo(); });
+$('dist').addEventListener('input', e => { ex.dist = +e.target.value || 2; renderExpo(); });
+$('mv-subject').addEventListener('change', e => { ex.motion = +e.target.value; renderExpo(); });
+$('tripod').addEventListener('change', e => { ex.tripod = e.target.checked; renderExpo(); });
+$('filt').addEventListener('change', e => { ex.filt = e.target.value; renderExpo(); });
+$('vnd-pos').addEventListener('change', e => { ex.vnd = +e.target.value; renderExpo(); });
+function renderFilters() {
+  $('mf-vnd').checked = myFilters.vnd; $('mf-cpl').checked = myFilters.cpl;
+  $('mf-cpl-box').hidden = !myFilters.cpl; $('mf-cpl-loss').value = String(myFilters.cplLoss);
+}
+function saveFilters() { store.set('filters', myFilters); renderFilters(); renderExpo(); if (window.buildNDOptions) window.buildNDOptions(); }
+$('mf-vnd').addEventListener('change', e => { myFilters.vnd = e.target.checked; saveFilters(); });
+$('mf-cpl').addEventListener('change', e => { myFilters.cpl = e.target.checked; saveFilters(); });
+$('mf-cpl-loss').addEventListener('change', e => { myFilters.cplLoss = +e.target.value; saveFilters(); });
+renderFilters();
+$('val').addEventListener('change', e => { if (ex.prio === 'A') ex.ap = +e.target.value; else ex.sp = SPEEDS[+e.target.value][0]; renderExpo(); });
+$('mode-A').addEventListener('click', () => { ex.prio = 'A'; renderExpo(); });
+$('mode-S').addEventListener('click', () => { ex.prio = 'S'; renderExpo(); });
+// Ouvre l'onglet Flash en mode contre-jour, avec la lumière estimée d'après le soleil (ou celle de l'onglet Expo)
+function openBacklightFlash() {
+  let ev = ex.ev / 3;
+  if (lat != null && !(ex.measured && ex.measured.ev === ex.ev)) { const a = sunPos(when || new Date(), lat, lng).alt; ev = a >= 20 ? 15 : a >= 6 ? 14 : a >= 0 ? 12 : 10; }
+  fl.ctx = 'ext'; fl.outEv = Math.round(ev * 10) / 10;
+  const aps = apsFor(curLens(), ex.focal); fl.ap = aps[0];
+  if (fl.mode === 'rebond') fl.mode = 'deporte';
+  showTab('flash');
+}
+$('btn-sun-backflash').addEventListener('click', () => openBacklightFlash());
+$('btn-estimate').addEventListener('click', () => {
+  if (lat == null) { alert('Active d\'abord la position dans l\'onglet Soleil.'); return; }
+  const a = sunPos(when || new Date(), lat, lng).alt;
+  const ev = a >= 20 ? 15 : a >= 6 ? 14 : a >= 0 ? 12 : a >= -4 ? 10 : a >= -6 ? 9 : 4;
+  ex.ev = ev * 3; renderExpo();
+  alert('Estimation pour un ciel dégagé : IL ' + ev + '.\nS\'il y a des nuages, choisis une ligne plus basse dans la liste.');
+});
+$('dist').value = ex.dist;
+
+/* ================= MATÉRIEL ================= */
+document.querySelectorAll('.cam').forEach(e => e.textContent = CAM);
+function renderBody() {
+  const B = BODY;
+  $('body-specs').innerHTML = [
+    ['Modèle', B.name],
+    ['Capteur', (B.sensor === 'ff' ? 'Plein format' : 'APS-C (×1,5)') + ' · ' + B.mpx + ' Mpx'],
+    ['ISO', B.isoMin + ' – ' + B.isoMax],
+    ['Vitesses', '30 s – ' + snapSpeed(B.tFast)[1] + (B.eOnly ? ' (électronique)' : '')],
+    ['Synchro flash', snapSpeed(B.sync)[1]],
+    ['Stabilisation', B.ibis ? 'Capteur stabilisé (≈ ' + fr(B.ibis) + ' IL)' : 'Objectif (OSS) seulement'],
+    ['Intervalle (timelapse)', B.interval === true ? 'Oui' : B.interval === false ? 'Non (intervallomètre externe)' : 'À vérifier'],
+    ['Flash', (flashById(fl.flashId) || { name: 'aucun (à choisir dans l\'onglet Flash)' }).name]
+  ].map(r => `<div class="row"><span>${r[0]}</span><b style="text-align:right">${esc(r[1])}</b></div>`).join('');
+  $('body-sel').innerHTML = BODIES.map(b => `<option value="${b.id}">${b.name}</option>`).join('') + '<option value="custom">Autre boîtier (saisie manuelle)…</option>';
+  $('body-sel').value = B.custom ? 'custom' : B.id;
+  $('body-custom').hidden = !B.custom;
+  $('btn-body').hidden = true;
+  if (B.custom) { $('bc-name').value = B.name; $('bc-sensor').value = B.sensor; $('bc-mpx').value = Math.round(B.px * B.px * 2 / 3 / 1e6); $('bc-iso').value = B.isoMax; $('bc-tfast').value = String(Math.round(1 / B.tFast)); $('bc-sync').value = String(Math.round(1 / B.sync)); $('bc-ibis').value = String(Math.round(B.ibis)); $('bc-eonly').checked = !!B.eOnly; }
+}
+$('body-sel').addEventListener('change', e => {
+  const v = e.target.value;
+  $('body-custom').hidden = v !== 'custom';
+  $('btn-body').hidden = v === (BODY.custom ? 'custom' : BODY.id) && v !== 'custom';
+});
+$('btn-body').addEventListener('click', () => {
+  const v = $('body-sel').value;
+  if (v === 'custom') {
+    const mpx = +$('bc-mpx').value || 24, ff = $('bc-sensor').value === 'ff';
+    const name = $('bc-name').value.trim() || 'Mon boîtier';
+    store.set('body', { custom: true, id: 'custom', name, sensor: ff ? 'ff' : 'apsc', sensorW: ff ? 35.8 : 23.5,
+      px: Math.round(Math.sqrt(mpx * 1e6 * 1.5)), isoMin: 100, isoMax: +$('bc-iso').value || 25600,
+      tFast: 1 / +$('bc-tfast').value, sync: 1 / +$('bc-sync').value, ibis: +$('bc-ibis').value, interval: null, eOnly: $('bc-eonly').checked });
+  } else store.set('body', { id: v });
+  location.reload(); // l'app redémarre avec le nouveau boîtier
+});
+// Recherche dans la base d'objectifs
+function renderLensSearch() {
+  const q = $('lens-search').value.trim();
+  if (!q) { $('lens-results').innerHTML = ''; return; }
+  const res = searchLenses(q);
+  $('lens-results').innerHTML = res.length ? res.map((l, i) => `
+    <div class="row"><div><b>${esc(l.name)}</b><br><span class="small mut">${l.fmt === 'ff' ? 'Plein format' : 'APS-C'}${l.oss ? ' · stabilisé' : ''}${l.mf ? ' · manuel' : ''}</span></div>
+    <button class="del" style="background:#2f3340;color:var(--acc)" data-addlens="${i}">${lenses.some(x => x.name === l.name) ? '✓ Déjà là' : 'Ajouter'}</button></div>`).join('')
+    : '<p class="small mut">Aucun objectif trouvé. Essaie autrement (ex. « 35 1.8 ») ou utilise le formulaire.</p>';
+  document.querySelectorAll('[data-addlens]').forEach(b => b.addEventListener('click', () => {
+    const l = res[+b.dataset.addlens];
+    if (lenses.some(x => x.name === l.name)) return;
+    const nl = Object.assign({ id: 'l' + Date.now() }, l);
+    lenses.push(nl); store.set('lenses', lenses);
+    ex.lensId = nl.id; ex.focal = nl.fmax > nl.fmin ? Math.round(Math.sqrt(nl.fmin * nl.fmax)) : nl.fmin;
+    renderAll(); renderLensSearch();
+  }));
+}
+$('lens-search').addEventListener('input', renderLensSearch);
+$('lens-browse').innerHTML = lensOptionsHTML('— Tous les objectifs (' + LENS_DB.length + ') —');
+$('btn-lens-browse').addEventListener('click', () => {
+  const v = $('lens-browse').value;
+  if (v === '') return alert('Choisis d\'abord un objectif dans la liste.');
+  const l = LENS_DB[+v];
+  if (lenses.some(x => x.name === l.name)) return alert('« ' + l.name + ' » est déjà dans tes objectifs.');
+  const nl = Object.assign({ id: 'l' + Date.now() }, l);
+  lenses.push(nl); store.set('lenses', lenses);
+  ex.lensId = nl.id; ex.focal = nl.fmax > nl.fmin ? Math.round(Math.sqrt(nl.fmin * nl.fmax)) : nl.fmin;
+  $('lens-browse').value = '';
+  renderAll();
+});
+function renderGear() {
+  renderBody();
+  $('lens-list').innerHTML = lenses.length ? lenses.map(l => `
+    <div class="row"><div><b>${esc(l.name)}</b>${l.oss ? '<span class="pill">stabilisé</span>' : ''}${l.mf ? '<span class="pill" style="background:#3a3020;color:#ffb547">manuel</span>' : ''}<br><span class="small mut">${lensLabel(l)} · ≈ ${Math.round(l.fmin * effCrop(l))}${l.fmax > l.fmin ? '-' + Math.round(l.fmax * effCrop(l)) : ''} mm équiv. · jusqu'à f/${l.nmin}${BODY.crop === 1 && l.fmt === 'apsc' ? '<br><span style="color:var(--acc)">Objectif APS-C : le boîtier passe en recadrage APS-C (moins de pixels).</span>' : ''}</span></div>
+    <button class="del" data-id="${esc(l.id)}">Supprimer</button></div>`).join('')
+    : '<p class="mut small" style="margin:0">Aucun objectif pour l\'instant. Ajoute le tien ci-dessous (choisis un modèle courant pour aller plus vite).</p>';
+  document.querySelectorAll('#lens-list .del').forEach(b => b.addEventListener('click', () => {
+    const l = lenses.find(x => x.id === b.dataset.id);
+    if (l && confirm('Supprimer « ' + l.name + ' » ?')) { lenses = lenses.filter(x => x.id !== l.id); store.set('lenses', lenses); renderAll(); }
+  }));
+}
+$('preset').addEventListener('change', e => {
+  const p = PRESETS[+e.target.value]; if (!p) return;
+  $('l-name').value = p.name; $('l-fmin').value = p.fmin; $('l-fmax').value = p.fmax;
+  $('l-nw').value = p.nw; $('l-nt').value = p.nt; $('l-nmin').value = p.nmin; $('l-oss').checked = p.oss; $('l-mf').checked = !!p.mf; $('l-fmt').value = p.fmt || 'apsc';
+});
+$('btn-add-lens').addEventListener('click', () => {
+  const num = id => parseFloat(String($(id).value).replace(',', '.'));
+  const name = $('l-name').value.trim(), fmin = num('l-fmin'), fmax0 = num('l-fmax'), nw = num('l-nw'), nt0 = num('l-nt'), nmin = num('l-nmin') || 22;
+  const fmax = isNaN(fmax0) ? fmin : fmax0, nt = isNaN(nt0) ? nw : nt0;
+  let err = '';
+  if (!name) err = 'Donne un nom à l\'objectif.';
+  else if (!(fmin >= 5 && fmin <= 1000) || !(fmax >= fmin && fmax <= 1000)) err = 'Vérifie les focales (la focale max doit être ≥ à la focale min).';
+  else if (!(nw >= 0.95 && nw <= 11) || !(nt >= nw && nt <= 11)) err = 'Vérifie les ouvertures (ex. 3.5 et 5.6 ; la seconde ≥ la première).';
+  else if (!(nmin > nt && nmin <= 45)) err = 'L\'ouverture min doit être plus grande que l\'ouverture max (ex. 22).';
+  $('l-err').hidden = !err; $('l-err').textContent = err;
+  if (err) return;
+  const l = { id: 'l' + Date.now(), name, fmin, fmax, nw, nt, nmin, oss: $('l-oss').checked, mf: $('l-mf').checked, fmt: $('l-fmt').value };
+  lenses.push(l); store.set('lenses', lenses);
+  ex.lensId = l.id; ex.focal = fmax > fmin ? Math.round(Math.sqrt(fmin * fmax)) : fmin;
+  ['l-name', 'l-fmin', 'l-fmax', 'l-nw', 'l-nt'].forEach(i => $(i).value = ''); $('l-nmin').value = 22; $('l-oss').checked = false; $('l-mf').checked = false; $('preset').value = '';
+  renderAll();
+});
+
+/* ================= FLASH ================= */
+let GN = 18; // nombre guide utile (m, ISO 100, pleine puissance) du flash choisi, au zoom réglé
+const MODS = { none: [0, 'Aucun (flash nu)'], card: [0.3, 'Carte de rebond (languette blanche, ≈ −0,3 IL)'], sil: [1, 'Mon diffuseur silicone'], dome: [1, 'Dôme / diffuseur clipsable (≈ −1 IL)'], umb: [1.5, 'Parapluie translucide (≈ −1,5 IL)'], soft: [2, 'Softbox (≈ −2 IL)'] };
+const ROOM = [[9, 'Pièce très lumineuse, grande baie vitrée de jour'], [8, 'Près d\'une fenêtre, en journée'], [7, 'Pièce bien éclairée'], [5, 'Le soir, lampes du salon'], [3, 'Pénombre, bougies']];
+const FL_ISOS = [100, 125, 160, 200, 250, 320, 400, 500, 640, 800, 1000, 1250, 1600, 2000, 2500, 3200];
+let fl = Object.assign({ flashId: (store.get('flash', null) || store.get('myLensesV1', false)) ? 'it32' : null, bFlashId: null, zoom: 'auto', cgn: 36, czref: 105, ctx: 'int', two: false, bdist: 2, bmod: 'umb', ratio: 1, outEv: 15, fill: -1, silLoss: 1, mode: 'deporte', mod: 'umb', dist: 1.5, bg: 1.5, height: 2.5, ap: null, iso: 200, amb: 7, look: 'nat', nSrc: 'expo', nEv: 5, nLook: -1, nTripod: false, nIsoMax: 0 }, store.get('flash', {}));
+$('fl-iso').innerHTML = FL_ISOS.map(i => `<option value="${i}">${i}</option>`).join('');
+const NIGHT = [[10, 'Juste après le coucher du soleil'], [9, 'Heure bleue, ciel encore lumineux'], [7, 'Vitrines, marché de Noël, fête foraine'], [5, 'Rue très éclairée, monument illuminé'], [4, 'Rue éclairée'], [2, 'Guirlandes, éclairage faible'], [0, 'Lieu très sombre, pleine Lune']];
+$('fl-amb').innerHTML = ROOM.map(r => `<option value="${r[0]}">${r[1]}</option>`).join('');
+
+function flashById(id) {
+  if (id === 'custom') { const z = +fl.czref; return { id: 'custom', name: 'Mon flash', short: 'flash', gn: +fl.cgn || 20, zRef: z || null, zMin: z ? 24 : null, zMax: z ? Math.max(z, 105) : null, sys: 'other', hss: true }; }
+  return FLASHES.find(f => f.id === id) || null;
+}
+// Nombre guide au zoom de la tête : les GN officiels sont mesurés au zoom max ; plus large = moins puissant (≈ loi en puissance 0,3)
+function zoomOf(F) {
+  if (!F || !F.zMax) return null;
+  const eq = Math.round(ex.focal * effCrop(curLens()));
+  const z = fl.zoom === 'auto' ? (fl.mode === 'appareil' && fl.ctx !== 'ext' ? eq : 35) : +fl.zoom;
+  return Math.max(F.zMin, Math.min(F.zMax, z));
+}
+function gnOf(F) { if (!F) return 0; const z = zoomOf(F); return z ? F.gn * Math.pow(z / F.zRef, 0.3) : F.gn; }
+function triggerText(F, power, powerB) {
+  const pb = powerB ? ` 2ᵉ flash sur le <b>groupe B</b>, mode M, puissance <b>${powerB}</b>.` : '';
+  if (F.id === 'it32') return `X5S sur la griffe, iT32 détaché sur son pied : même <b>canal</b> et même <b>ID</b> sur les deux. Sur le X5S : groupe A en mode <b>M</b>, puissance <b>${power}</b>.` + pb;
+  if (F.sys === 'godox') return `Émetteur Godox X sur la griffe (X5S, X2T-S, XPro S…), ${F.short} sur pied en récepteur : même <b>canal</b> et même <b>ID</b>. Groupe A en mode <b>M</b>, puissance <b>${power}</b>.` + pb;
+  if (F.sys === 'sony') return `Commandeur radio Sony (FA-WRC1M) ou un autre flash Sony en maître sur la griffe, ${F.short} en récepteur. Groupe A en mode <b>M</b>, puissance <b>${power}</b>.` + pb;
+  if (F.sys === 'nissin') return `Émetteur Nissin Air (Air10s, Air1…) sur la griffe, ${F.short} en récepteur. Groupe A en mode <b>M</b>, puissance <b>${power}</b>.` + pb;
+  return `Déclencheur radio compatible (ou cellule optique) : ${F.short} en mode <b>M</b>, puissance <b>${power}</b>.` + pb;
+}
+function powerLabel(s) { // s = crans sous la pleine puissance (multiple de 1/3)
+  const n = Math.ceil(s - 1e-6), extra = Math.round((n - s) * 3);
+  return (n <= 0 ? '1/1' : '1/' + Math.pow(2, n)) + (extra ? ' +' + (extra === 1 ? '0,3' : '0,7') : '');
+}
+function drawFlashDiagram() {
+  const svg = $('fl-diagram'); svg.innerHTML = '';
+  const add = (t, a, txt) => { const n = document.createElementNS(NS, t); for (const k in a) n.setAttribute(k, a[k]); if (txt) n.textContent = txt; svg.appendChild(n); return n; };
+  const lbl = (x, y, t, c) => add('text', { x, y, 'text-anchor': 'middle', fill: c || '#9aa0ad', 'font-size': 11 }, t);
+  if (fl.mode === 'rebond') {
+    add('line', { x1: 20, y1: 22, x2: 280, y2: 22, stroke: '#4a4f5c', 'stroke-width': 3 }); lbl(150, 15, 'plafond');
+    add('rect', { x: 50, y: 100, width: 26, height: 18, rx: 3, fill: '#2f3340', stroke: '#9aa0ad' }); lbl(63, 135, CAM + ' + flash');
+    add('circle', { cx: 230, cy: 95, r: 12, fill: '#3a3e4a', stroke: '#cfd3dc' }); lbl(230, 130, 'sujet');
+    add('path', { d: 'M66,98 L130,24 L220,85', fill: 'none', stroke: '#ffb547', 'stroke-width': 2, 'stroke-dasharray': '5 4' });
+    lbl(150, 60, 'tête vers le plafond, ≈ 60–75°', '#ffb547');
+  } else if (fl.mode === 'deporte') {
+    add('circle', { cx: 150, cy: 40, r: 14, fill: '#3a3e4a', stroke: '#cfd3dc' }); lbl(150, 17, 'sujet');
+    add('rect', { x: 137, y: 118, width: 26, height: 18, rx: 3, fill: '#2f3340', stroke: '#9aa0ad' }); lbl(150, 148, CAM + ' + émetteur');
+    add('rect', { x: 62, y: 76, width: 20, height: 20, rx: 3, fill: '#ffb547' }); lbl(72, 70, 'flash', '#ffb547'); lbl(112, 112, '45°, au-dessus des yeux', '#ffb547');
+    add('path', { d: 'M82,82 L136,48', stroke: '#ffb547', 'stroke-width': 2, 'stroke-dasharray': '5 4', fill: 'none' });
+    add('path', { d: 'M150,118 L150,56', stroke: '#4a4f5c', 'stroke-width': 1.5, 'stroke-dasharray': '3 4', fill: 'none' });
+    lbl(230, 80, 'vue de dessus');
+  } else {
+    add('rect', { x: 40, y: 70, width: 26, height: 18, rx: 3, fill: '#2f3340', stroke: '#9aa0ad' }); lbl(53, 105, CAM + ' + flash');
+    add('circle', { cx: 230, cy: 79, r: 14, fill: '#3a3e4a', stroke: '#cfd3dc' }); lbl(230, 110, 'sujet');
+    add('path', { d: 'M68,79 L214,79', stroke: '#ffb547', 'stroke-width': 2, 'stroke-dasharray': '5 4', fill: 'none' });
+    lbl(140, 68, 'flash direct : lumière dure', '#ffb547');
+  }
+}
+
+function renderFlash() {
+  store.set('flash', fl);
+  $('fl-model').innerHTML = (fl.flashId ? '' : '<option value="">— Choisis ton flash —</option>') + FLASHES.map(f => `<option value="${f.id}">${esc(f.name)} · GN ${f.gn}${f.zRef ? ' (' + f.zRef + ' mm)' : ''}</option>`).join('') + '<option value="custom">Autre flash (nombre guide)…</option>';
+  $('fl-model').value = fl.flashId || '';
+  const F = flashById(fl.flashId);
+  $('fl-custom-box').hidden = fl.flashId !== 'custom';
+  $('fl-cgn').value = fl.cgn; $('fl-czref').value = String(fl.czref);
+  $('fl-main').hidden = !F; $('fl-results').hidden = !F;
+  if (!F) { $('fl-zoom-box').hidden = true; $('fl-gn-info').textContent = 'Choisis ton flash pour obtenir les réglages.'; return; }
+  if (F.sys === 'builtin') { fl.mode = 'appareil'; fl.two = false; }
+  document.querySelectorAll('#seg-flash button').forEach(b => { if (b.dataset.fm !== 'appareil') b.hidden = F.sys === 'builtin'; });
+  $('fl-zoom-box').hidden = !F.zMax;
+  if (F.zMax) {
+    const zs = [20, 24, 28, 35, 50, 70, 85, 105, 135, 200].filter(z => z >= F.zMin && z <= F.zMax);
+    $('fl-zoom').innerHTML = '<option value="auto">Auto</option>' + zs.map(z => `<option value="${z}">${z} mm</option>`).join('');
+    if (fl.zoom !== 'auto' && !zs.includes(+fl.zoom)) fl.zoom = 'auto';
+    $('fl-zoom').value = String(fl.zoom);
+  }
+  GN = gnOf(F);
+  const zz = zoomOf(F);
+  $('fl-gn-info').textContent = `Nombre guide utilisé : ${fr(Math.round(GN * 10) / 10)}` + (zz ? ` (tête à ${zz} mm${fl.zoom === 'auto' ? ', auto' : ''})` : '') + (F.hss ? '' : ' · pas de HSS');
+  $('fl-gn-foot').textContent = `Calcul basé sur le nombre guide du ${F.short} (${fr(F.gn)} à ISO 100${F.zRef ? ', ' + F.zRef + ' mm' : ''}), corrigé selon le zoom.`;
+  $('fl-bmodel').innerHTML = FLASHES.filter(f => f.sys !== 'builtin').map(f => `<option value="${f.id}">${esc(f.name)}</option>`).join('') + '<option value="custom">Même nombre guide que « Autre flash »</option>';
+  $('fl-bmodel').value = fl.bFlashId || (F.sys === 'builtin' ? 'it32' : F.id);
+  const l = curLens(), f = ex.focal, aps = apsFor(l, f);
+  if (fl.ap == null || !aps.some(a => Math.abs(a - fl.ap) < 0.01)) fl.ap = aps[nearestIdx(aps, Math.max(aps[0], 4), a => a)];
+  $('fl-lens').textContent = `Objectif : ${l.name} à ${f} mm (change-le dans l'onglet Expo).`;
+  $('fl-ap').innerHTML = aps.map(a => `<option value="${a}">f/${fr(a)}</option>`).join(''); $('fl-ap').value = String(fl.ap);
+  $('fl-iso').value = String(fl.iso);
+  const inRoom = ROOM.some(r => r[0] === fl.amb);
+  $('fl-amb').innerHTML = (inRoom ? '' : `<option value="${fl.amb}">📷 Mesurée au Sony${fl.ambTime ? ' (' + fl.ambTime + ')' : ''} : IL ${fr(fl.amb)}</option>`) + ROOM.map(r => `<option value="${r[0]}">${r[1]}</option>`).join('');
+  $('fl-amb').value = String(fl.amb);
+  const ext = fl.ctx === 'ext', nuit = fl.ctx === 'nuit';
+  if ((ext || nuit) && fl.mode === 'rebond') fl.mode = 'deporte';
+
+  document.querySelectorAll('#seg-ctx button').forEach(b => b.classList.toggle('on', b.dataset.ctx === fl.ctx));
+  document.querySelector('#seg-flash button[data-fm=rebond]').hidden = ext || nuit || (flashById(fl.flashId) || {}).sys === 'builtin';
+  $('fl-in-box').hidden = ext || nuit; $('fl-out-box').hidden = !ext; $('fl-night-box').hidden = !nuit;
+  $('fl-iso-lab').hidden = ext || nuit; $('fl-bg-lab').hidden = ext;
+  $('fl-two-box').hidden = ext || nuit || fl.mode !== 'deporte';
+  $('fl-two').checked = !!fl.two; $('fl-b-box').hidden = !fl.two;
+  $('fl-bmod').innerHTML = Object.keys(MODS).map(k => `<option value="${k}">${MODS[k][1]}</option>`).join(''); $('fl-bmod').value = fl.bmod;
+  $('fl-bdist').value = fl.bdist;
+  document.querySelectorAll('#seg-ratio button').forEach(b => b.classList.toggle('on', +b.dataset.r === fl.ratio));
+  document.querySelectorAll('#seg-fill button').forEach(b => b.classList.toggle('on', +b.dataset.fill === fl.fill));
+  const outList = CONDITIONS.filter(c => c[0] >= 10);
+  const outIn = outList.some(c => c[0] === fl.outEv);
+  $('fl-out-ev').innerHTML = (outIn ? '' : `<option value="${fl.outEv}">📷 Mesurée au Sony${fl.outTime ? ' (' + fl.outTime + ')' : ''} : IL ${fr(fl.outEv)}</option>`) + outList.map(c => `<option value="${c[0]}">${c[1]} (IL ${c[0]})</option>`).join('');
+  $('fl-out-ev').value = String(fl.outEv);
+  const modKeys = fl.mode === 'rebond' ? ['none', 'card', 'sil', 'dome'] : fl.mode === 'appareil' ? ['none', 'sil', 'dome'] : Object.keys(MODS).filter(k => k !== 'card');
+  if (!modKeys.includes(fl.mod)) fl.mod = fl.mode === 'appareil' && (fl.mod === 'umb' || fl.mod === 'soft') ? 'dome' : 'none';
+  $('fl-sil').innerHTML = [2, 3, 4, 5, 6, 7, 8].map(t => `<option value="${t / 3}">−${fr(Math.round(t / 3 * 10) / 10)} IL</option>`).join('');
+  $('fl-sil').value = String([2, 3, 4, 5, 6, 7, 8].map(t => t / 3).reduce((a, b) => Math.abs(b - fl.silLoss) < Math.abs(a - fl.silLoss) ? b : a));
+  $('fl-mod').innerHTML = modKeys.map(k => `<option value="${k}">${MODS[k][1]}</option>`).join(''); $('fl-mod').value = fl.mod;
+  $('fl-mod-box').hidden = false;
+  $('fl-sil-box').hidden = fl.mod !== 'sil';
+  $('fl-ceil-box').hidden = fl.mode !== 'rebond';
+  $('fl-dist-lab').firstChild.textContent = fl.mode === 'deporte' ? 'Flash → sujet (m)' : 'Appareil → sujet (m)';
+  $('fl-dist').value = fl.dist; $('fl-bg').value = fl.bg; $('fl-height').value = fl.height;
+  document.querySelectorAll('#seg-flash button').forEach(b => b.classList.toggle('on', b.dataset.fm === fl.mode));
+  document.querySelectorAll('#seg-look button').forEach(b => b.classList.toggle('on', b.dataset.look === fl.look));
+  drawFlashDiagram();
+  if (ext) { renderFlashOut(l, f, aps); return; }
+  if (nuit) { renderFlashNight(l, f, aps, F); return; }
+  $('fl-power-lab').textContent = fl.two && fl.mode === 'deporte' ? `Puissances du ${F.short} (A) et du 2ᵉ flash (B), mode M` : `Puissance du ${F.short} (mode M)`;
+
+  // Puissance nécessaire (loi des distances au carré)
+  const dist = Math.max(0.3, +fl.dist || 1.5);
+  let d, loss;
+  if (fl.mode === 'rebond') { const up = Math.max(0.3, (+fl.height || 2.5) - 1.4); d = 2 * Math.sqrt(up * up + (dist / 2) * (dist / 2)); loss = 1 + (fl.mod === 'sil' ? fl.silLoss : MODS[fl.mod][0]); } // ≈ 1 IL absorbé par le plafond + modificateur
+  else { d = dist; loss = fl.mod === 'sil' ? fl.silLoss : MODS[fl.mod][0]; }
+  const N = fl.ap, iso = fl.iso;
+  const two = fl.two && fl.mode === 'deporte';
+  // Avec un 2e flash, le principal (A) baisse un peu pour que la somme des deux expose juste
+  const s = -2 * Math.log2(N * d / Math.sqrt(iso / 100) / GN) - loss + (two ? Math.log2(1 + Math.pow(2, -fl.ratio)) : 0);
+  const s3 = Math.round(s * 3) / 3;
+  const warns = [];
+  let power, powerB = null;
+  if (two) {
+    const lossB = fl.bmod === 'sil' ? fl.silLoss : MODS[fl.bmod][0];
+    const FB = flashById(fl.bFlashId || F.id) || F;
+    const gnB = gnOf(FB);
+    const sB = -2 * Math.log2(N * Math.max(0.3, +fl.bdist || 2) / Math.sqrt(iso / 100) / gnB) - lossB + fl.ratio + Math.log2(1 + Math.pow(2, -fl.ratio));
+    const sB3 = Math.round(sB * 3) / 3;
+    if (sB3 < 0) { powerB = '1/1'; warns.push('Flash B pas assez puissant : rapproche-le ou retire son modificateur.'); }
+    else if (sB3 > 7) { powerB = '1/128'; warns.push('Flash B trop puissant même à 1/128 : éloigne-le ou ajoute un diffuseur.'); }
+    else powerB = powerLabel(sB3);
+  }
+  if (s3 < 0) {
+    power = '1/1';
+    const isoNeed = FL_ISOS.find(i => i >= iso * Math.pow(2, -s) * 0.97);
+    warns.push(`Puissance insuffisante (il manque ≈ ${fr((Math.round(-s * 10) / 10))} IL) : rapproche le flash, ouvre le diaphragme${isoNeed ? ', ou passe à ISO ' + isoNeed : ''}${fl.mod !== 'none' ? ', ou retire le modificateur' : ''}.`);
+  } else if (s3 > 7) {
+    power = '1/128';
+    warns.push('Trop de lumière même à 1/128 : éloigne le flash, ferme le diaphragme, baisse les ISO ou ajoute un diffuseur.');
+  } else power = powerLabel(s3);
+  $('fl-power').innerHTML = powerB ? `A <em>${power}</em> · B <em>${powerB}</em>` : `<em>${power}</em>`;
+
+  // Vitesse : elle règle la lumière ambiante (le flash, lui, est instantané)
+  const tAmb = N * N * 100 / (Math.pow(2, fl.amb) * iso); // vitesse pour bien exposer la pièce
+  const tHand = Math.min(shakeLimit(l, f), 1 / 30);
+  let t, note = '';
+  if (fl.look === 'sombre') { t = BODY.sync; }
+  else {
+    t = tAmb / 2; // pièce 1 IL sous le sujet : ambiance gardée, sujet détaché
+    if (t < BODY.sync) { t = BODY.sync; note = `La pièce est lumineuse : à ${snapSpeed(BODY.sync)[1]} elle reste bien visible. Ferme un peu si elle est trop claire.`; }
+    if (t > tHand) { t = tHand; note = 'Vitesse limitée pour éviter le flou : le fond sera plus sombre. Pour plus d\'ambiance, monte les ISO ou passe sur trépied.'; }
+  }
+  const sp = snapSpeed(t);
+  const ambStops = Math.log2(sp[0] / tAmb);
+  $('fl-cam').innerHTML = `f/${fr(N)} · <em>${sp[1]}</em> · ISO ${iso}`;
+  if (note) warns.push(note);
+  $('fl-warns').innerHTML = warns.map(w => `<p class="warn">⚠️ ${w}</p>`).join('');
+
+  const bg = Math.max(0, +fl.bg || 0);
+  const fall = fl.mode === 'rebond' ? null : 2 * Math.log2((d + bg) / d);
+  $('fl-info').innerHTML =
+    `Lumière de la pièce : <b>${ambStops >= 0 ? '+' : '−'}${fr(Math.abs(Math.round(ambStops * 10) / 10))} IL</b> par rapport au sujet` +
+    (fall != null && bg > 0 ? `<br>Le fond reçoit <b>≈ ${fr(Math.round(fall * 10) / 10)} IL</b> de flash en moins que le sujet${fall > 2 ? ' : il paraîtra nettement plus sombre.' : '.'}` : '') +
+    (fl.mode === 'rebond' ? `<br><span class="small">Trajet de la lumière via le plafond : ≈ ${fr(d.toFixed(1))} m</span>` : '');
+
+  const steps = [
+    `${CAM} en mode <b>M</b> : f/${fr(N)}, ${sp[1]}, ISO ${iso}. Coupe l'aperçu de l'exposition à l'écran (${menuPath('lv')}), sinon l'écran sera noir.`,
+    fl.mode === 'deporte'
+      ? triggerText(F, power, powerB)
+      : (F.id === 'it32' ? 'iT32 fixé sur le X5S' : F.sys === 'builtin' ? 'Flash intégré sorti, réglé en mode <b>Manuel</b> dans le menu flash' : F.short + ' sur la griffe') + `, mode <b>M</b>, puissance <b>${power}</b>.` + (fl.mode === 'rebond' ? ' Tête tournée vers le plafond, un peu en arrière de la verticale.' : ''),
+    'Fais une photo test. <b>Sujet</b> trop sombre ou trop clair → change la <b>puissance</b> du flash par 1/3. <b>Fond</b> trop sombre ou trop clair → change la <b>vitesse</b>.'
+  ];
+  $('fl-steps').innerHTML = steps.map(x => '<li>' + x + '</li>').join('');
+
+  const tips = [];
+  if (fl.mode === 'deporte') {
+    tips.push('Place le flash à environ 45° sur le côté et un peu au-dessus des yeux : c\'est l\'éclairage « Rembrandt », flatteur en portrait.');
+    if (F.led) tips.push('Allume la lampe pilote du ' + F.short + ' pour voir les ombres avant de déclencher.');
+    tips.push('Plus la source est proche et grande (parapluie, softbox), plus la lumière est douce.');
+    if (two) tips.push('Flash B : place-le près de l\'appareil, du côté opposé au flash A, avec un grand diffuseur. Il éclaircit les ombres sans créer de nouvelles ombres. Il doit fonctionner avec le même système sans fil que le flash A.');
+    if (fl.look === 'sombre') tips.push('Pour un fond noir, éloigne ton modèle du mur et oriente le flash pour qu\'il n\'éclaire pas le fond.');
+  } else if (fl.mode === 'rebond') {
+    tips.push('Le rebond donne une lumière douce et naturelle, idéale en intérieur.');
+    tips.push('Plafond blanc de préférence : un plafond ou un mur coloré teinte la photo.');
+    tips.push('Tu peux aussi rebondir sur un mur latéral pour une lumière plus directionnelle.');
+  } else {
+    tips.push('Le flash direct donne une lumière dure avec une ombre portée derrière le sujet : préfère le rebond ou le déport dès que possible.');
+    tips.push('Éloigne ton sujet du mur pour que son ombre tombe hors du cadre.');
+  }
+  if (fl.mode === 'rebond' && fl.mod === 'card') tips.unshift('Carte de rebond : l\'essentiel de la lumière part au plafond, et la languette en renvoie un peu vers l\'avant. Elle met un <b>reflet dans les yeux</b> et éclaircit les ombres sous les yeux.');
+  if (fl.mode === 'rebond' && (fl.mod === 'sil' || fl.mod === 'dome')) tips.unshift((fl.mod === 'sil' ? 'Silicone' : 'Dôme') + ' en rebond : tête inclinée à 45–60°, la lumière part dans toute la pièce (plafond, murs). Très doux et naturel, mais il faut beaucoup plus de puissance : idéal dans une pièce claire et pas trop grande.');
+  if (fl.mod === 'sil' && fl.mode !== 'rebond') {
+    tips.unshift('Diffuseur silicone : il adoucit un peu les ombres, mais la source reste petite. Il est le plus efficace <b>près du sujet</b> (moins de 1,5 m) ; plus loin, la différence avec le flash nu devient faible.');
+    if (fl.mode === 'appareil') tips.push('Avec le silicone sur l\'appareil, essaie aussi d\'orienter la tête à 45° vers le plafond : la lumière devient plus naturelle.');
+  }
+  if (F.sys === 'builtin') tips.push('Le flash intégré est peu puissant (GN 6) : reste à moins de 2–3 m. Pour une lumière plus douce, tiens un petit carton blanc devant pour la renvoyer vers le plafond.');
+  if (fl.mode === 'appareil' && F.zMax && fl.zoom === 'auto') tips.push('Zoom auto : la tête suit la focale de ton objectif.');
+  tips.push('Plus pressé ? Mode <b>TTL</b>' + (F.id === 'it32' ? ' sur le X5S' : '') + ', puis corrige avec la correction d\'exposition du flash (−3 à +3 IL).');
+  if (fl.amb <= 5 && fl.look === 'nat') tips.push('Lampes à incandescence : un gel orange (CTO) sur le flash et une balance des blancs « Tungstène » harmonisent les couleurs.');
+  $('fl-tips').innerHTML = tips.map(x => '<li>' + x + '</li>').join('');
+}
+// Lien Expo → Flash : en portrait, dès qu'il fait sombre, l'onglet Expo propose le réglage au flash
+function renderExpoNight(l, f, base) {
+  const box = $('expo-night'), ev = ex.ev / 3;
+  if (ex.mode === 'portrait' && ev >= 10 && lastLight && (lastLight.key === 'contre' || lastLight.key === 'arriere') && lastLight.alt >= 0) {
+    box.hidden = false;
+    box.innerHTML = `<div class="dof" style="margin-top:8px">🌅 <b>Ton modèle est à contre-jour</b> (d'après la boussole). Sans flash, il faut choisir : ciel bien exposé et visage sombre, ou visage clair et ciel blanc. Le flash éclaire le visage et garde le ciel.<br><button class="primary" id="btn-expo-back" style="margin-top:8px">⚡ Régler le flash de contre-jour</button></div>`;
+    $('btn-expo-back').onclick = openBacklightFlash;
+    return;
+  }
+  box.hidden = !(ex.mode === 'portrait' && ev <= 9);
+  if (box.hidden) return;
+  const F = flashById(fl.flashId);
+  if (!F) { box.innerHTML = `<div class="dof" style="margin-top:8px">🌃 <b>Portrait de nuit</b> : avec un flash, ton modèle reste net et le décor garde son ambiance. Choisis ton flash dans l'onglet <b>Flash</b>.</div>`; return; }
+  GN = gnOf(F);
+  const aps = apsFor(l, f), N = aps[0], d = Math.max(0.3, +ex.dist || 2);
+  const mod = fl.mode === 'appareil' && (fl.mod === 'umb' || fl.mod === 'soft') ? 'none' : fl.mod;
+  const r = nightSolve({ l, f, N, ev, look: fl.nLook, tripod: fl.nTripod, dist: d, mod, isoMax: fl.nIsoMax, F });
+  box.innerHTML = `<div class="dof" style="margin-top:8px">🌃 <b>Portrait de nuit au flash</b> (${F.short}${fl.mode === 'deporte' ? ' déporté' : ''}, à ${fmtM(d)})<br>` +
+    `${CAM} : <b>f/${fr(N)} · ${r.sp[1]} · ISO ${r.iso}</b> · flash <b>${r.power}</b><br>` +
+    (r.lack ? '<span class="warn small">Flash trop loin à cette distance : rapproche-le.</span><br>' : r.tooMuch ? `<span class="small">Flash trop fort à ${fmtM(d)} : éloigne-le à ${fmtM(r.fix.dMin)}, ou ISO ${r.fix.iso2} avec ${r.fix.sp2[1]} (détails dans Flash).</span><br>` : '') +
+    `<span class="small">${base ? `Sans flash : ${base}. ` : ''}Avec le flash, le modèle est figé et bien éclairé ; le décor garde son ambiance (${['sombre', 'naturel', 'lumineux'][fl.nLook + 2]}).</span><br>` +
+    `<button class="primary" id="btn-expo-night" style="margin-top:8px">⚡ Ouvrir le réglage complet dans Flash</button></div>`;
+  $('btn-expo-night').onclick = () => {
+    fl.ctx = 'nuit'; fl.nSrc = 'expo'; fl.dist = d; fl.ap = N;
+    if (fl.mode === 'rebond') fl.mode = 'deporte';
+    showTab('flash');
+  };
+}
+// Portrait de nuit : le flash éclaire le modèle, la vitesse et les ISO règlent le décor
+function nightSolve(o) { // o : { l, f, N, ev, look, tripod, dist, mod, isoMax, F }
+  const isoCap = o.isoMax || BODY.isoGood;
+  const tLim = o.tripod ? 2 : Math.min(shakeLimit(o.l, o.f), 1 / 8);
+  const need = iso => o.N * o.N * 100 / (Math.pow(2, o.ev - o.look) * iso); // vitesse pour le décor (look < 0 : décor sous-exposé volontairement)
+  const isos = ISOS.filter(i => i >= 100 && i <= isoCap);
+  let iso = isos.find(i => need(i) <= tLim * 1.15) || isos[isos.length - 1];
+  let t = need(iso), dark = 0, bright = 0;
+  if (t > tLim * 1.15) { dark = Math.log2(t / tLim); t = tLim; }
+  if (t < BODY.sync) { bright = Math.log2(BODY.sync / t); t = BODY.sync; }
+  const sp = snapSpeed(t);
+  const gn = gnOf(o.F), loss = o.mod === 'sil' ? fl.silLoss : MODS[o.mod][0];
+  const ambOnFace = Math.log2(1 / (1 - 0.5 * Math.pow(2, Math.min(0, o.look - dark + bright)))); // le décor éclaire aussi un peu le visage
+  const sRaw = -2 * Math.log2(o.N * o.dist / Math.sqrt(iso / 100) / gn) - loss - ambOnFace;
+  const s3 = Math.round(sRaw * 3) / 3;
+  const power = s3 < 0 ? '1/1' : s3 > 7 ? '1/128' : powerLabel(s3);
+  let fix = null;
+  if (s3 > 7) { // flash trop fort même au minimum : soit l'éloigner, soit baisser les ISO (le décor demande alors plus de temps de pose)
+    const ex_ = sRaw - 7;
+    const iso2 = ISOS.filter(i => i >= 100 && i <= iso / Math.pow(2, ex_) * 1.12).pop() || 100;
+    let t2 = need(iso2), dark2 = 0;
+    if (t2 > tLim * 1.15) { dark2 = Math.log2(t2 / tLim); t2 = tLim; }
+    const s2 = -2 * Math.log2(o.N * o.dist / Math.sqrt(iso2 / 100) / gn) - loss - ambOnFace;
+    fix = { dMin: o.dist * Math.pow(2, ex_ / 2), iso2, sp2: snapSpeed(Math.max(t2, BODY.sync)), dark2, p2: s2 > 7 ? '1/128' : powerLabel(Math.max(0, Math.round(s2 * 3) / 3)), still: s2 > 7.2 };
+  }
+  return { iso, sp, dark, bright, power, lack: s3 < 0 ? -sRaw : 0, tooMuch: s3 > 7, fix, slow: sp[0] >= 1 / 30 };
+}
+function nightEv() { return fl.nSrc === 'expo' ? ex.ev / 3 : fl.nEv; }
+function renderFlashNight(l, f, aps, F) {
+  const exEv = ex.ev / 3;
+  const inList = NIGHT.some(c => c[0] === fl.nEv);
+  $('fl-n-ev').innerHTML = `<option value="expo">↔ Celle de l'onglet Expo : IL ${fr(Math.round(exEv * 10) / 10)}${ex.measured && ex.measured.ev === ex.ev ? ' (mesurée ' + ex.measured.time + ')' : ''}</option>` +
+    (inList ? '' : `<option value="${fl.nEv}">📷 Mesurée au Sony${fl.nTime ? ' (' + fl.nTime + ')' : ''} : IL ${fr(fl.nEv)}</option>`) + NIGHT.map(c => `<option value="${c[0]}">${c[1]} (IL ${c[0]})</option>`).join('');
+  $('fl-n-ev').value = fl.nSrc === 'expo' ? 'expo' : String(fl.nEv);
+  document.querySelectorAll('#seg-nlook button').forEach(b => b.classList.toggle('on', +b.dataset.nl === fl.nLook));
+  $('fl-n-tripod').checked = !!fl.nTripod;
+  const caps = [1600, 3200, 6400, 12800, 25600].filter(i => i <= BODY.isoMax);
+  $('fl-n-isomax').innerHTML = `<option value="0">Auto (jusqu'à ${BODY.isoGood}, propre sur ton ${CAM})</option>` + caps.map(i => `<option value="${i}">${i}</option>`).join('');
+  $('fl-n-isomax').value = String(fl.nIsoMax || 0);
+  const ev = nightEv(), d = Math.max(0.3, +fl.dist || 1.5), N = fl.ap;
+  const r = nightSolve({ l, f, N, ev, look: fl.nLook, tripod: fl.nTripod, dist: d, mod: fl.mod, isoMax: fl.nIsoMax, F });
+  $('fl-power-lab').textContent = `Puissance du ${F.short} (mode M)`;
+  $('fl-power').innerHTML = `<em>${r.power}</em>`;
+  $('fl-cam').innerHTML = `f/${fr(N)} · <em>${r.sp[1]}</em> · ISO ${r.iso}`;
+  const warns = [];
+  if (r.lack) warns.push(`Puissance insuffisante (il manque ≈ ${fr(Math.round(r.lack * 10) / 10)} IL) : rapproche le flash${fl.mod !== 'none' ? ', retire le diffuseur' : ''} ou monte les ISO.`);
+  if (r.tooMuch) warns.push(`Flash trop fort même à 1/128 (les ISO sont hauts pour le décor). Au choix :<br>• éloigne le flash à <b>${fmtM(r.fix.dMin)}</b> au moins${fl.mod === 'none' ? ', ou mets ton silicone ou un diffuseur' : ''} ;<br>• ou baisse à <b>ISO ${r.fix.iso2}</b> avec <b>${r.fix.sp2[1]}</b>, flash <b>${r.fix.p2}</b>${r.fix.dark2 > 0.3 ? ` : le décor sera ≈ ${fr(Math.round(r.fix.dark2 * 10) / 10)} IL plus sombre${fl.nTripod ? '' : ' (sur trépied, il resterait bien exposé)'}` : ''}${r.fix.still ? ' (encore un peu fort : éloigne aussi le flash)' : ''}.<br><span class="small">Fermer le diaphragme ou un filtre ND n'y change rien : ils baissent le flash et le décor autant.</span>`);
+  if (r.dark > 0.3) warns.push(`Décor trop sombre pour ${fl.nTripod ? 'une pose de 2 s' : 'la main levée'} : il sera ≈ ${fr(Math.round(r.dark * 10) / 10)} IL plus sombre que voulu. ${fl.nTripod ? 'Monte l\'ISO maximum.' : 'Passe sur trépied ou monte l\'ISO maximum.'}`);
+  if (r.bright > 0.3) warns.push(`Décor encore lumineux : même à ${snapSpeed(BODY.sync)[1]} et ISO 100, il sera ≈ ${fr(Math.round(r.bright * 10) / 10)} IL plus clair. Ferme un peu le diaphragme.`);
+  $('fl-warns').innerHTML = warns.map(w => `<p class="warn">⚠️ ${w}</p>`).join('');
+  const dd = dof(f, N, d);
+  $('fl-info').innerHTML = `Décor : <b>${['−2 IL : sombre, le modèle ressort', '−1 IL : ambiance nocturne naturelle', '0 IL : décor bien visible'][fl.nLook + 2]}</b>` +
+    `<br>Zone nette à ${fmtM(d)} : ${fmtM(dd.near)} → ${fmtM(dd.far)}${dd.far - dd.near < 0.4 ? ' : les lumières du fond deviennent de grosses bulles (bokeh).' : ''}` +
+    (r.slow ? `<br><span class="small">Pose lente (${r.sp[1]}) : le flash fige ton modèle, mais s'il bouge, une légère traînée apparaît. Demande-lui de rester immobile.</span>` : '');
+  $('fl-steps').innerHTML = [
+    `${CAM} en mode <b>M</b> : f/${fr(N)}, ${r.sp[1]}, ISO ${r.iso}. Coupe l'aperçu de l'exposition (${menuPath('lv')}) pour voir ton modèle à l'écran.`,
+    `Mise au point : <b>Eye AF</b>${BODY.eye === 'btn' ? ' (bouton attribué)' : ''} marche souvent avec l'éclairage de rue. Trop sombre ? Éclaire le visage avec une lampe le temps de la mise au point${fl.mode === 'deporte' && F.led ? ', ou la lampe pilote du ' + F.short : ''}.`,
+    fl.mode === 'deporte' ? triggerText(F, r.power, null) : (F.id === 'it32' ? 'iT32 sur le X5S' : F.sys === 'builtin' ? 'Flash intégré en mode <b>Manuel</b>' : F.short + ' sur la griffe') + `, mode <b>M</b>, puissance <b>${r.power}</b>.`,
+    'Photo test. <b>Modèle</b> trop sombre ou trop clair → change la <b>puissance</b> du flash. <b>Décor</b> trop sombre ou trop clair → change la <b>vitesse</b> (ou les ISO) : le flash n\'en dépend pas.'
+  ].map(x => '<li>' + x + '</li>').join('');
+  const tips = [
+    'Éclairage de rue orangé : mets un <b>gel orange (CTO)</b> sur le flash et règle la balance des blancs sur <b>Tungstène</b> (≈ 3 200 K). La peau et le décor auront la même couleur.',
+    'Sans gel, en balance des blancs « Flash », le décor vire à l\'orange : c\'est un choix d\'ambiance possible.',
+    'Éloigne ton modèle des lumières du fond et ouvre au maximum : les lumières deviennent de belles bulles.',
+    r.slow ? `Pose lente : choisis <b>Sync. arrière</b> (${menuPath('rear')}) pour que le flash parte en fin de pose : les traînées suivent le mouvement au lieu de le précéder${fl.mode === 'deporte' ? ' (si ton émetteur le permet)' : ''}.` : 'Pour du mouvement (filé, traînées de lumière), allonge la vitesse : le flash fige quand même le modèle.',
+    fl.mode === 'deporte' ? 'Flash déporté à 45° et un peu au-dessus : plus de relief qu\'un flash sur l\'appareil, qui aplatit le visage.' : 'Sur l\'appareil, un diffuseur ou une carte de rebond adoucit la lumière directe sur le visage.'
+  ];
+  $('fl-tips').innerHTML = tips.map(x => '<li>' + x + '</li>').join('');
+}
+// Débouchage au flash en extérieur (contre-jour), avec ou sans synchro haute vitesse (HSS)
+function renderFlashOut(l, f, aps) {
+  $('fl-power-lab').textContent = 'Deux façons de faire (ISO 100)';
+  const K = Math.pow(2, fl.outEv); // N²/t à ISO 100 pour exposer la scène
+  const d = Math.max(0.3, +fl.dist || 1.5);
+  const loss = fl.mod === 'sil' ? fl.silLoss : MODS[fl.mod][0];
+  const fill = fl.fill; // ≤ 0 : flash moins fort que l'exposition de la scène
+  const pw = (N, gn) => { const s = Math.round((-2 * Math.log2(N * d / gn) - loss - fill) * 3) / 3; return s < 0 ? { ok: false, lack: -s, txt: '1/1' } : s > 7 ? { ok: true, txt: '1/128' } : { ok: true, txt: powerLabel(s) }; };
+  // 1) Sans HSS : vitesse de synchro 1/160 s, on ferme le diaphragme
+  const n1 = Math.sqrt(BODY.sync * K);
+  const N1 = aps.find(a => a >= n1 * 0.97);
+  const F = flashById(fl.flashId);
+  const o1 = N1 ? pw(N1, GN) : null;
+  // 2) Avec HSS : ouverture choisie, vitesse rapide ; la puissance utile chute (≈ 1 IL + la perte due à la vitesse)
+  const N2 = fl.ap;
+  let t2 = N2 * N2 / K, nd = 0;
+  if (t2 < BODY.tFast) { nd = Math.log2(BODY.tFast / t2); t2 = BODY.tFast; }
+  const sp2 = snapSpeed(Math.max(t2, BODY.tFast));
+  const needHss = sp2[0] < BODY.sync * 0.9;
+  const hssImpossible = needHss && (BODY.eOnly || !F.hss);
+  const gnHss = needHss ? GN * Math.sqrt(0.5 * sp2[0] / BODY.sync) : GN;
+  const o2 = hssImpossible ? null : pw(N2, gnHss);
+  const box = (title, cam, o, extra) => `<div class="dof" style="margin-top:8px"><b>${title}</b><br>${CAM} : ${cam}<br>${F.short} : <b>${o ? o.txt : '—'}</b>${o && !o.ok ? ` <span class="warn">(il manque ≈ ${fr(Math.round(o.lack * 10) / 10)} IL : rapproche le flash)</span>` : ''}${extra ? '<br><span class="small">' + extra + '</span>' : ''}</div>`;
+  $('fl-power').innerHTML = '';
+  $('fl-cam').innerHTML = '';
+  let html = box('① Sans HSS : le plus puissant', N1 ? `f/${fr(N1)} · ${snapSpeed(BODY.sync)[1]} · ISO 100` : 'trop de lumière même à f/' + fr(aps[aps.length - 1]), o1, 'Fond assez net (diaphragme fermé).');
+  html += hssImpossible ? `<div class="dof" style="margin-top:8px"><b>② HSS impossible</b><br><span class="small">${BODY.eOnly ? `Le ${CAM} n'a qu'un obturateur électronique : synchro flash limitée à ${snapSpeed(BODY.sync)[1]}` : `Le ${F.short} ne gère pas la synchro haute vitesse`}. Utilise l'option ① ou un filtre ND.</span></div>` : box(`② ${needHss ? 'Avec HSS' : 'Sans HSS nécessaire'} : fond flou`, `f/${fr(N2)} · ${sp2[1]} · ISO 100`, o2,
+    (needHss ? 'Synchro haute vitesse : la puissance utile baisse beaucoup, garde le flash près du sujet. ' : '') + (nd > 0.3 ? `Encore trop de lumière à ${snapSpeed(BODY.tFast)[1]} : filtre ${ndName(nd)} ou ferme le diaphragme.` : ''));
+  $('fl-info').innerHTML = html;
+  const warns = [];
+  if ((!o1 || !o1.ok) && (!o2 || !o2.ok)) warns.push('Le flash est trop loin pour lutter contre le soleil : rapproche-le à 1 m environ, retire le diffuseur, ou choisis un débouchage plus discret.');
+  $('fl-warns').innerHTML = warns.map(w => `<p class="warn">⚠️ ${w}</p>`).join('');
+  $('fl-steps').innerHTML = [
+    'Place ton sujet <b>dos au soleil</b> (contre-jour) : le soleil dessine un liseré dans les cheveux.',
+    CAM + ' en mode <b>M</b> avec les réglages de l\'option choisie. Expose pour le ciel : il ne doit pas être brûlé (zébras).',
+    (fl.mode === 'deporte' ? 'Flash sur pied, à 45° devant le sujet, un peu au-dessus des yeux, ' : 'Flash sur la griffe, ') + 'mode <b>M</b> à la puissance indiquée. Pour l\'option ②, active le <b>HSS</b> sur le flash ou l\'émetteur (sinon ton ' + CAM + ' bloque la vitesse à ' + snapSpeed(BODY.sync)[1] + ').',
+    'Photo test : visage trop sombre → +1/3 de puissance ou rapproche le flash ; ciel trop clair → vitesse plus rapide (ou diaphragme plus fermé).'
+  ].map(x => '<li>' + x + '</li>').join('');
+  $('fl-tips').innerHTML = [
+    'Le débouchage « naturel » (−1 IL) éclaire le visage sans que le flash se remarque.',
+    'En HSS, le flash perd beaucoup de puissance : 1 à 1,5 m du sujet maximum, sans diffuseur si possible.',
+    'Garde une batterie chargée : en plein soleil, le flash travaille souvent à forte puissance.',
+    'Les puissances en HSS sont une estimation : la photo test fait foi.'
+  ].map(x => '<li>' + x + '</li>').join('');
+}
+$('fl-model').addEventListener('change', e => { fl.flashId = e.target.value || null; fl.zoom = 'auto'; renderFlash(); });
+$('fl-zoom').addEventListener('change', e => { fl.zoom = e.target.value; renderFlash(); });
+$('fl-cgn').addEventListener('input', e => { fl.cgn = parseFloat(String(e.target.value).replace(',', '.')) || fl.cgn; renderFlash(); });
+$('fl-czref').addEventListener('change', e => { fl.czref = +e.target.value; renderFlash(); });
+$('fl-bmodel').addEventListener('change', e => { fl.bFlashId = e.target.value; renderFlash(); });
+document.querySelectorAll('#seg-ctx button').forEach(b => b.addEventListener('click', () => { fl.ctx = b.dataset.ctx; if (fl.ctx === 'ext' || fl.ctx === 'nuit') { const aps = apsFor(curLens(), ex.focal); fl.ap = aps[0]; } renderFlash(); }));
+document.querySelectorAll('#seg-ratio button').forEach(b => b.addEventListener('click', () => { fl.ratio = +b.dataset.r; renderFlash(); }));
+document.querySelectorAll('#seg-fill button').forEach(b => b.addEventListener('click', () => { fl.fill = +b.dataset.fill; renderFlash(); }));
+$('fl-two').addEventListener('change', e => { fl.two = e.target.checked; renderFlash(); });
+$('fl-bmod').addEventListener('change', e => { fl.bmod = e.target.value; renderFlash(); });
+$('fl-bdist').addEventListener('input', e => { fl.bdist = parseFloat(String(e.target.value).replace(',', '.')) || fl.bdist; renderFlash(); });
+$('fl-out-ev').addEventListener('change', e => { fl.outEv = +e.target.value; renderFlash(); });
+$('btn-meter-out').addEventListener('click', () => openMeter('flashout'));
+$('btn-meter-night').addEventListener('click', () => openMeter('flashnight'));
+$('fl-n-ev').addEventListener('change', e => { if (e.target.value === 'expo') fl.nSrc = 'expo'; else { fl.nSrc = 'list'; fl.nEv = +e.target.value; } renderFlash(); });
+document.querySelectorAll('#seg-nlook button').forEach(b => b.addEventListener('click', () => { fl.nLook = +b.dataset.nl; renderFlash(); }));
+$('fl-n-tripod').addEventListener('change', e => { fl.nTripod = e.target.checked; renderFlash(); });
+$('fl-n-isomax').addEventListener('change', e => { fl.nIsoMax = +e.target.value; renderFlash(); });
+document.querySelectorAll('#seg-flash button').forEach(b => b.addEventListener('click', () => { fl.mode = b.dataset.fm; renderFlash(); }));
+document.querySelectorAll('#seg-look button').forEach(b => b.addEventListener('click', () => { fl.look = b.dataset.look; renderFlash(); }));
+$('fl-mod').addEventListener('change', e => { fl.mod = e.target.value; renderFlash(); });
+$('fl-sil').addEventListener('change', e => { fl.silLoss = +e.target.value; renderFlash(); });
+$('fl-ap').addEventListener('change', e => { fl.ap = +e.target.value; renderFlash(); });
+$('fl-iso').addEventListener('change', e => { fl.iso = +e.target.value; renderFlash(); });
+$('fl-amb').addEventListener('change', e => { fl.amb = +e.target.value; renderFlash(); });
+['fl-dist', 'fl-bg', 'fl-height'].forEach(id => $(id).addEventListener('input', e => { const k = { 'fl-dist': 'dist', 'fl-bg': 'bg', 'fl-height': 'height' }[id]; fl[k] = parseFloat(String(e.target.value).replace(',', '.')) || fl[k]; renderFlash(); }));
+
+/* ================= MESURE DU SONY ================= */
+let meter = Object.assign({ ap: 4, sp: 1 / 60, iso: 400, comp: 0 }, store.get('meter', {}));
+let meterTarget = 'expo';
+const M_APS = APERTURES.concat([1.7]).sort((a, b) => a - b);
+$('m-ap').innerHTML = M_APS.map(a => `<option value="${a}">f/${fr(a)}</option>`).join('');
+$('m-sp').innerHTML = SPEEDS.map((x, i) => `<option value="${i}">${x[1]}</option>`).join('');
+$('m-iso').innerHTML = ISOS.map(i => `<option value="${i}">${i}</option>`).join('');
+$('m-comp').innerHTML = Array.from({ length: 31 }, (_, i) => i - 15).map(t => `<option value="${t}">${t === 0 ? '0' : fmtComp(t / 3).replace(' IL', '')}</option>`).join('');
+// IL à ISO 100 de la scène mesurée : la combinaison affichée correspond à l'exposition « juste » + correction
+function meterEV() { return Math.log2(meter.ap * meter.ap / meter.sp) - Math.log2(meter.iso / 100) + meter.comp / 3; }
+function describeEV(ev) {
+  const all = CONDITIONS.concat(ROOM.map(r => [r[0], r[1]]));
+  let best = all[0]; all.forEach(c => { if (Math.abs(c[0] - ev) < Math.abs(best[0] - ev)) best = c; });
+  return '≈ ' + best[1].charAt(0).toLowerCase() + best[1].slice(1);
+}
+function renderMeter() {
+  $('m-ap').value = String(meter.ap);
+  $('m-sp').value = String(nearestIdx(SPEEDS, meter.sp, x => x[0]));
+  $('m-iso').value = String(meter.iso);
+  $('m-comp').value = String(meter.comp);
+  const ev = meterEV();
+  $('m-ev').textContent = 'IL ' + fr(Math.round(ev * 10) / 10);
+  $('m-desc').textContent = describeEV(ev);
+}
+function openMeter(target) {
+  meterTarget = target;
+  $('m-help').innerHTML = target === 'flashnight'
+    ? '<b>Flash éteint</b> : mode <b>A</b>, vise le décor derrière ton modèle (lumières de la ville, ciel), appuie à mi-course et recopie les valeurs.'
+    : target === 'flashout'
+    ? '<b>Flash éteint</b> : mode <b>A</b>, vise le ciel ou l\'arrière-plan derrière ton sujet, appuie à mi-course et recopie les valeurs.'
+    : target === 'flash'
+    ? '<b>Flash éteint</b> : mets ton ' + CAM + ' en mode <b>A</b>, vise la pièce ou l\'arrière-plan, appuie à mi-course et recopie ce qu\'affiche l\'écran.'
+    : 'Mets ton ' + CAM + ' en mode <b>A</b>, vise la scène (mesure multizone, ou <b>spot</b> sur le visage pour un portrait), appuie à mi-course et recopie ce qu\'affiche l\'écran.';
+  renderMeter();
+  $('meter-sheet').hidden = false;
+}
+$('btn-meter-expo').addEventListener('click', () => openMeter('expo'));
+$('btn-meter-flash').addEventListener('click', () => openMeter('flash'));
+$('m-cancel').addEventListener('click', () => { $('meter-sheet').hidden = true; });
+$('meter-sheet').addEventListener('click', e => { if (e.target.id === 'meter-sheet') $('meter-sheet').hidden = true; });
+$('m-ap').addEventListener('change', e => { meter.ap = +e.target.value; renderMeter(); });
+$('m-sp').addEventListener('change', e => { meter.sp = SPEEDS[+e.target.value][0]; renderMeter(); });
+$('m-iso').addEventListener('change', e => { meter.iso = +e.target.value; renderMeter(); });
+$('m-comp').addEventListener('change', e => { meter.comp = +e.target.value; renderMeter(); });
+$('m-ok').addEventListener('click', () => {
+  store.set('meter', meter);
+  const ev = meterEV();
+  const time = new Date().toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' });
+  if (meterTarget === 'flash') { fl.amb = Math.round(ev * 10) / 10; fl.ambTime = time; renderFlash(); }
+  else if (meterTarget === 'flashnight') { fl.nEv = Math.round(ev * 10) / 10; fl.nTime = time; fl.nSrc = 'list'; renderFlash(); }
+  else if (meterTarget === 'flashout') { fl.outEv = Math.round(ev * 10) / 10; fl.outTime = time; renderFlash(); }
+  else { ex.ev = Math.max(-18, Math.min(63, Math.round(ev * 3))); ex.measured = { ev: ex.ev, time }; renderExpo(); }
+  $('meter-sheet').hidden = true;
+});
+
+/* ================= NIVEAU ================= */
+let calib = store.get('calib', { b: 0, g: 0 });
+$('btn-calib').addEventListener('click', () => { if (beta != null) { calib = { b: beta, g: gamma }; store.set('calib', calib); dirty = true; } });
+$('btn-reset').addEventListener('click', () => { calib = { b: 0, g: 0 }; store.set('calib', calib); dirty = true; });
+function renderLevel() {
+  if (beta == null) return;
+  const b = beta - calib.b, g = gamma - calib.g;
+  let x = -g * 10, y = -b * 10; const d = Math.hypot(x, y);
+  if (d > 100) { x *= 100 / d; y *= 100 / d; }
+  $('bubble').style.transform = `translate(${x}px, ${y}px)`;
+  $('bubble').classList.toggle('ok', Math.abs(b) < 0.5 && Math.abs(g) < 0.5);
+  $('lv-b').textContent = fr(b.toFixed(1)) + '°';
+  $('lv-g').textContent = fr(g.toFixed(1)) + '°';
+}
+
+/* ================= BOUCLE ================= */
+function renderAll() { renderExpo(); renderFlash(); renderGear(); dirty = true; }
+function loop() { if (dirty) { dirty = false; renderSun(); renderLevel(); } requestAnimationFrame(loop); }
+renderAll();
+requestAnimationFrame(loop);
+setInterval(() => { if (!when) dirty = true; }, 20000);
+// (les outils sont dans tools.js)
+if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
+</script>
+<script src="tools.js"></script>
+<script src="share.js"></script>
+<script src="satellite.min.js"></script>
+<script src="astro.js"></script>
+<script src="leaflet/leaflet.js"></script>
+<script src="map.js"></script>
+<script src="lpcities.js"></script>
+<script src="ux.js"></script>
+<script src="meter.js"></script>
+<script src="ar.js"></script>
+<script src="device.js"></script>
+</body>
+</html>
