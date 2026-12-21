@@ -13,7 +13,7 @@ body{padding:0!important;background:#000!important}
 #dev-dome .collar{width:96px;height:96px;border-radius:50%;background:radial-gradient(circle at 50% 40%,#3a3c42,#141518 62%,#0a0a0b);box-shadow:0 4px 10px rgba(0,0,0,.8),inset 0 1px 0 rgba(255,255,255,.12);display:flex;align-items:center;justify-content:center;transform:translateY(34px);cursor:pointer}
 #dev-dome .ball{width:70px;height:70px;border-radius:50%;background:radial-gradient(circle at 40% 32%,#fff 0%,#f4f5f7 35%,#d9dbe0 70%,#b9bcc3 100%);box-shadow:inset 0 -4px 10px rgba(0,0,0,.18),0 0 0 3px #0b0b0c}
 #dev-dome .collar:active .ball{filter:brightness(.85)}
-#dev-body{flex:1;min-height:0;width:100%;max-width:470px;display:flex;flex-direction:column;align-items:stretch;position:relative;border-radius:38px 38px 46px 46px;background:linear-gradient(165deg,#2a2b30 0%,#121316 22%,#060607 60%,#121316 100%);box-shadow:inset 0 1px 0 rgba(255,255,255,.14),inset 0 0 0 1px rgba(255,255,255,.05),0 10px 30px rgba(0,0,0,.8);padding:44px 24px 8px 12px}
+#dev-body{flex:1;min-height:0;width:100%;max-width:470px;display:flex;flex-direction:column;align-items:stretch;position:relative;border-radius:38px 38px 46px 46px;background:linear-gradient(165deg,#2a2b30 0%,#121316 22%,#060607 60%,#121316 100%);box-shadow:inset 0 1px 0 rgba(255,255,255,.14),inset 0 0 0 1px rgba(255,255,255,.05),0 10px 30px rgba(0,0,0,.8);padding:44px 26px 8px 12px}
 #dev-body::before,#dev-body::after{content:'';position:absolute;top:22%;width:5px;height:60px;border-radius:3px;background:linear-gradient(#2c2e33,#0d0e10);box-shadow:inset 0 1px 0 rgba(255,255,255,.1)}
 #dev-body::before{left:-4px}#dev-body::after{right:-4px;top:30%}
 #dev-brand{flex:none;text-align:center;font-weight:800;line-height:1.35;padding-top:3px;letter-spacing:5px;font-size:15px;margin:0 0 8px;background:linear-gradient(180deg,#f4f5f7,#a9adb5 55%,#e6e8eb);-webkit-background-clip:text;background-clip:text;color:transparent}
@@ -22,12 +22,13 @@ body{padding:0!important;background:#000!important}
 #dev-screen #topbar header{display:none}
 #dev-screen #topbar nav{padding-top:8px}
 #dev-screen .card{margin:10px 8px}
-#dev-scroll{position:absolute;right:5px;width:16px;z-index:3;touch-action:none;cursor:pointer}
-#dev-scroll::before{content:'';position:absolute;left:6px;top:0;bottom:0;width:3px;border-radius:2px;background:#1c1d21;box-shadow:inset 0 1px 1px #000}
-#dev-thumb{position:absolute;left:3px;width:9px;min-height:34px;border-radius:5px;background:linear-gradient(90deg,#8a8e97,#d7dae0 50%,#8a8e97);box-shadow:0 0 0 1px #000,0 1px 3px rgba(0,0,0,.8)}
-#dev-scroll.drag #dev-thumb,#dev-thumb:active{background:linear-gradient(90deg,#c46d0f,#ff9f2e 50%,#c46d0f)}
+#dev-scroll{position:absolute;right:3px;width:20px;z-index:3;touch-action:none;cursor:pointer}
+#dev-scroll::before{content:'';position:absolute;left:7px;top:2px;bottom:2px;width:5px;border-radius:3px;background:linear-gradient(90deg,#6f737b,#b9bdc4 50%,#6f737b);box-shadow:inset 0 1px 2px rgba(0,0,0,.7),0 0 0 1px #000}
+#dev-thumb{position:absolute;left:2px;width:15px;min-height:44px;border-radius:8px;background:repeating-linear-gradient(0deg,rgba(255,255,255,0) 0 2px,rgba(255,255,255,.18) 2px 3px),linear-gradient(90deg,#9ea2aa 0%,#f4f5f7 35%,#ffffff 50%,#d4d7dc 65%,#8d9199 100%);border:1px solid #c9ccd2;box-shadow:0 0 0 1px #000,0 2px 6px rgba(0,0,0,.9),inset 0 1px 0 #fff}
+#dev-scroll.drag #dev-thumb,#dev-thumb:active{background:repeating-linear-gradient(0deg,rgba(255,255,255,0) 0 2px,rgba(255,255,255,.25) 2px 3px),linear-gradient(90deg,#c46d0f,#ffc27a 45%,#ff9f2e 60%,#c46d0f);border-color:#ffb766}
 #dev-scroll[hidden]{display:none}
-html.night #dev-thumb{background:#5a0000;box-shadow:0 0 0 1px #000}
+html.night #dev-scroll::before{background:#2a0000}
+html.night #dev-thumb{background:#8a1a12;border-color:#a8241c}
 html.night #dev-scroll.drag #dev-thumb{background:#ff3b2f}
 #dev-keys{flex:none;display:flex;gap:6px;margin:10px 4px 0}
 #dev-keys button{flex:1;margin:0;height:42px;padding:0;border-radius:10px;font-size:13px;font-weight:700;letter-spacing:.5px;color:#e8eaee;background:linear-gradient(#3b3d44,#202227);border:1px solid #4a4d55;box-shadow:inset 0 1px 0 rgba(255,255,255,.18),0 2px 3px rgba(0,0,0,.7)}
@@ -131,7 +132,7 @@ html.night #dev-menu-pop{background:#0a0000;border-color:#3a0000}
       <button data-go="log">📓 Carnet</button>
       <button data-go="help">📘 Aide-mémoire Sony</button>
       <button data-go="gear">🔧 Mon matériel et langue</button>
-      <p class="small mut" style="text-align:center;margin:6px 0 2px">Version 51</p></div>`);
+      <p class="small mut" style="text-align:center;margin:6px 0 2px">Version 52</p></div>`);
     $('dev-menu-pop').addEventListener('click', ev => {
       const b = ev.target.closest('[data-go]'); if (!b) return;
       $('dev-menu-pop').remove();
