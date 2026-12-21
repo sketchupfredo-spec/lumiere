@@ -407,8 +407,8 @@ document.head.insertAdjacentHTML('beforeend', `<style>
 #tap-mode{position:absolute;left:50%;top:10px;transform:translateX(-50%);z-index:800;display:flex;gap:4px;padding:4px;border-radius:14px;background:rgba(10,11,13,.86);border:1px solid #3a3d45;box-shadow:0 4px 14px rgba(0,0,0,.6)}
 #tap-mode button{margin:0;width:auto;padding:8px 9px;font-size:13px;border-radius:10px;background:transparent;border:0;box-shadow:none;color:#cfd3da;white-space:nowrap}
 #tap-mode button.on{background:#2d3038;color:#fff;font-weight:700}
-#map-fab{position:absolute;left:50%;bottom:22px;transform:translateX(-50%);z-index:800;display:flex;gap:6px}
-#map-fab button{margin:0;width:auto;padding:10px 13px;font-size:14px;border-radius:12px;background:rgba(10,11,13,.88);border:1px solid #3a3d45;color:#fff;white-space:nowrap;box-shadow:0 4px 14px rgba(0,0,0,.6)}
+#map-fab{display:flex;gap:8px;margin:8px 8px 0}
+#map-fab button{margin:0;flex:1;padding:12px 8px;font-size:15px;border-radius:12px;white-space:nowrap}
 #fab-save{color:#ffd84d!important;font-weight:700}
 #map-spots{scroll-margin-top:calc(var(--topH,110px) - 60px)}
 html.night #map-fab button{background:#000;border-color:#3a0000;color:#ff3b2f!important}
@@ -423,8 +423,7 @@ function setTapMode(m) {
 }
 function addTapMode() {
   if (!MAP || $('tap-mode')) return;
-  $('map').insertAdjacentHTML('beforeend', '<div id="map-fab"><button id="fab-save">★ Enregistrer</button><button id="fab-spots">☰ Mes spots <span id="fab-n"></span></button></div>');
-  L.DomEvent.disableClickPropagation($('map-fab')); L.DomEvent.disableScrollPropagation($('map-fab'));
+  $('map').insertAdjacentHTML('afterend', '<div id="map-fab"><button id="fab-save">★ Enregistrer</button><button id="fab-spots">☰ Mes spots <span id="fab-n"></span></button></div>');
   $('fab-save').addEventListener('click', () => $('map-save').click());
   $('fab-spots').addEventListener('click', () => $('map-spots').scrollIntoView({ behavior: 'smooth', block: 'start' }));
   fabCount();

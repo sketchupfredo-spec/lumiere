@@ -94,7 +94,8 @@ html.night #dev-menu-pop{background:#0a0000;border-color:#3a0000}
       <button data-go="level">📐 Niveau</button>
       <button data-go="log">📓 Carnet</button>
       <button data-go="help">📘 Aide-mémoire Sony</button>
-      <button data-go="gear">🔧 Mon matériel et langue</button></div>`);
+      <button data-go="gear">🔧 Mon matériel et langue</button>
+      <p class="small mut" style="text-align:center;margin:6px 0 2px">Version 49</p></div>`);
     $('dev-menu-pop').addEventListener('click', ev => {
       const b = ev.target.closest('[data-go]'); if (!b) return;
       $('dev-menu-pop').remove();
