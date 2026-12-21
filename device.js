@@ -126,6 +126,21 @@ html:not(.zz) body #dev-dome::after{width:66px!important;height:20px!important}
 html:not(.zz) body #dev-body{padding-top:10px!important;padding-bottom:6px!important}
 html:not(.zz) body #dev-brand{margin-bottom:6px!important;font-size:15px!important}
 html:not(.zz) body #dev-keys button{height:42px!important}
+/* LUMIÈRE, MENU et le nom du modèle centrés sous la tête de mesure (le rail du curseur décale le contenu à droite) */
+html:not(.zz) body #dev-brand,html:not(.zz) body #dev-low{margin-right:-14px!important}
+html:not(.zz) body #dev-brand{padding-left:3px!important}html:not(.zz) body #dev-model{padding-left:2px}
+/* Aide pour la tête de mesure : inscription sur le col, pulsation les premières fois, bulle une seule fois */
+html:not(.zz) body #dev-dome::after{content:attr(data-lbl)!important;width:84px!important;height:20px!important;font:700 8px/21px system-ui,-apple-system,sans-serif;letter-spacing:2px;color:#d9dbe0;text-align:center;text-shadow:0 1px 0 rgba(0,0,0,.6)}
+html.night body #dev-dome::after{color:#7a1a14!important;text-shadow:none}
+html:not(.night) #dev-dome.pulse::before{content:'';position:absolute;left:50%;top:50px;width:150px;height:150px;margin:-75px 0 0 -75px;border-radius:50%;z-index:3;pointer-events:none;
+  background:radial-gradient(circle,rgba(255,250,225,.95) 0 26%,rgba(255,240,180,.55) 34%,rgba(255,230,150,0) 62%);opacity:0;animation:headGlow 3s ease-in-out infinite;mix-blend-mode:screen}
+@keyframes headGlow{0%,60%,100%{opacity:0}80%{opacity:1}}
+#coach{position:absolute;z-index:20;left:50%;transform:translateX(-50%);width:250px;max-width:84vw;background:linear-gradient(#2b2e35,#1b1d22);border:1px solid #ffd27a;border-radius:14px;padding:10px 12px;color:#f2f3f5;font-size:13.5px;line-height:1.35;box-shadow:0 8px 24px rgba(0,0,0,.7),0 0 0 3px rgba(255,210,122,.15);text-align:center}
+#coach::before{content:'';position:absolute;top:-8px;left:50%;width:14px;height:14px;transform:translateX(-50%) rotate(45deg);background:#2b2e35;border-left:1px solid #ffd27a;border-top:1px solid #ffd27a}
+#coach b{color:#ffd27a}
+#coach button{margin:8px auto 0;display:block;width:auto;padding:6px 18px;font-size:13px;border-radius:10px;background:linear-gradient(#ffb04d,#ff8f1a);border-color:#ffb766;color:#1b1003}
+html.night #coach{background:#0a0000;border-color:#5a0000;color:#ff3b2f;box-shadow:none}html.night #coach::before{background:#0a0000;border-color:#5a0000}html.night #coach b{color:#ff3b2f}
+html.night #coach button{background:#2a0000;border-color:#5a0000;color:#ff3b2f}
 </style>`);
 
   // Construire le boîtier et y ranger l'app (les fenêtres plein écran restent dehors)
@@ -196,6 +211,25 @@ html:not(.zz) body #dev-keys button{height:42px!important}
     ['pointerup', 'pointercancel', 'pointerleave'].forEach(ev => col.addEventListener(ev, off));
   }
   dev.querySelector('.collar').addEventListener('click', () => { const c = dev.querySelector('.collar'); c.classList.add('press'); setTimeout(() => c.classList.remove('press'), 350); showTab('expo'); openMeter('expo'); });
+  // Rendre la tête de mesure évidente : inscription, pulsation (3 ouvertures max, tant qu'elle n'a jamais été touchée), bulle une seule fois
+  {
+    const dome = dev.querySelector('#dev-dome');
+    dome.setAttribute('data-lbl', (window.LANG === 'en') ? 'METER' : 'MESURE');
+    const used = store.get('headUsed', false), n = store.get('headPulse', 0);
+    if (!used && n < 3) { dome.classList.add('pulse'); store.set('headPulse', n + 1); }
+    const placeCoach = () => { const c = document.getElementById('coach'), br = dev.querySelector('#dev-brand'); if (c && br) c.style.top = (br.getBoundingClientRect().bottom + 12) + 'px'; };
+    const closeCoach = () => { const c = document.getElementById('coach'); if (c) c.remove(); store.set('headTipSeen', true); };
+    if (!store.get('headTipSeen', false) && !document.getElementById('welcome')) {
+      setTimeout(() => {
+        if (document.getElementById('welcome') || document.getElementById('coach')) return;
+        dev.insertAdjacentHTML('beforeend', '<div id="coach">☝️ Touche la <b>boule</b> pour mesurer la lumière avec ton appareil.<button>Compris</button></div>');
+        placeCoach(); document.querySelector('#coach button').addEventListener('click', e => { e.stopPropagation(); closeCoach(); });
+        setTimeout(() => document.addEventListener('pointerdown', function off(e) { if (!e.target.closest('#coach')) { closeCoach(); document.removeEventListener('pointerdown', off); } }), 50);
+      }, 900);
+      addEventListener('resize', placeCoach);
+    }
+    dev.querySelector('.collar').addEventListener('click', () => { store.set('headUsed', true); dome.classList.remove('pulse'); closeCoach(); });
+  }
   // Touches de fonction
   $('dk-ar').addEventListener('click', () => openAR({ time: when || null }));
   $('dk-now').addEventListener('click', () => {
@@ -215,7 +249,8 @@ html:not(.zz) body #dev-keys button{height:42px!important}
       <button data-go="log">📓 Carnet</button>
       <button data-go="help">📘 Aide-mémoire Sony</button>
       <button data-go="gear">🔧 Mon matériel et langue</button>
-      <p class="small mut" style="text-align:center;margin:6px 0 2px">Version 67</p></div>`);
+      <button data-go="about">ℹ️ À propos de Lumière</button>
+      <p class="small mut" style="text-align:center;margin:6px 0 2px">Version 70</p></div>`);
     $('dev-menu-pop').addEventListener('click', ev => {
       const b = ev.target.closest('[data-go]'); if (!b) return;
       $('dev-menu-pop').remove();
@@ -224,6 +259,7 @@ html:not(.zz) body #dev-keys button{height:42px!important}
       else if (g === 'ar') openAR({ time: when || null });
       else if (g === 'level') showTab('level');
       else if (g === 'gear') showTab('gear');
+      else if (g === 'about') { if (window.openAbout) window.openAbout(); }
       else { showTab('tools'); const d = $(g === 'log' ? 'tool-log' : 'tool-help'); document.querySelectorAll('#tab-tools details.tool').forEach(x => { x.open = x === d; }); setTimeout(() => d.scrollIntoView({ behavior: 'smooth', block: 'start' }), 50); }
     });
   });

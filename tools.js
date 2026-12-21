@@ -189,18 +189,23 @@ function renderWeather() {
   const age = Math.round((Date.now() - wx.t) / 60000);
   $('wx-info').innerHTML = html + `<p class="small mut" style="margin:6px 0 0">Mis à jour il y a ${age < 60 ? age + ' min' : Math.round(age / 60) + ' h'}.</p>`;
 }
+const WX_FIELDS = 'cloud_cover,cloud_cover_low,cloud_cover_mid,cloud_cover_high,precipitation_probability,precipitation,weather_code,shortwave_radiation,wind_speed_10m,wind_gusts_10m,snow_depth,visibility';
+async function fetchWx() {
+  if (lat == null) return false;
+  const url = `https://api.open-meteo.com/v1/forecast?latitude=${lat.toFixed(4)}&longitude=${lng.toFixed(4)}&hourly=${WX_FIELDS}&timezone=auto&forecast_days=3`;
+  const r = await fetch(url);
+  if (!r.ok) throw new Error(r.status);
+  const j = await r.json();
+  wx = { lat, lng, t: Date.now(), hourly: j.hourly };
+  store.set('wx', wx);
+  renderWeather();
+  if (window.syncAutoLight) window.syncAutoLight();
+  return true;
+}
 $('btn-wx').addEventListener('click', async () => {
   if (lat == null) return alert('Active d\'abord la position (ou choisis un spot).');
   $('btn-wx').textContent = 'Chargement…';
-  try {
-    const url = `https://api.open-meteo.com/v1/forecast?latitude=${lat.toFixed(4)}&longitude=${lng.toFixed(4)}&hourly=cloud_cover,cloud_cover_low,cloud_cover_mid,cloud_cover_high,precipitation_probability&timezone=auto&forecast_days=3`;
-    const r = await fetch(url);
-    if (!r.ok) throw new Error(r.status);
-    const j = await r.json();
-    wx = { lat, lng, t: Date.now(), hourly: j.hourly };
-    store.set('wx', wx);
-    renderWeather();
-  } catch (e) {
+  try { await fetchWx(); } catch (e) {
     $('wx-info').innerHTML = '<p class="warn">Impossible de charger la météo (pas de réseau ?).</p>';
   }
   $('btn-wx').textContent = 'Mettre à jour les prévisions';

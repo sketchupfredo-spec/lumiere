@@ -181,6 +181,7 @@ html.night #btn-night{background:#170000}
 <section id="tab-expo" class="tab">
   <div class="card">
     <h2>Réglage conseillé</h2>
+    <div id="wxchip-box"></div>
     <div class="result" id="result">—</div>
     <p class="center small mut" id="result-sub"></p>
     <div id="warns"></div>
@@ -1047,7 +1048,7 @@ $('mode-S').addEventListener('click', () => { ex.prio = 'S'; renderExpo(); });
 // Ouvre l'onglet Flash en mode contre-jour, avec la lumière estimée d'après le soleil (ou celle de l'onglet Expo)
 function openBacklightFlash() {
   let ev = ex.ev / 3;
-  if (lat != null && !(ex.measured && ex.measured.ev === ex.ev)) { const a = sunPos(when || new Date(), lat, lng).alt; ev = a >= 20 ? 15 : a >= 6 ? 14 : a >= 0 ? 12 : 10; }
+  if (lat != null && !(ex.measured && ex.measured.ev === ex.ev)) { const li = window.lightInfo ? lightInfo() : null; if (li && !li.night && li.alt >= 0) ev = li.ev3 / 3; else { const a = sunPos(when || new Date(), lat, lng).alt; ev = a >= 20 ? 15 : a >= 6 ? 14 : a >= 0 ? 12 : 10; } }
   fl.ctx = 'ext'; fl.outEv = Math.round(ev * 10) / 10;
   const aps = apsFor(curLens(), ex.focal); fl.ap = aps[0];
   if (fl.mode === 'rebond') fl.mode = 'deporte';
@@ -1646,5 +1647,6 @@ if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js', { up
 <script src="meter.js"></script>
 <script src="ar.js"></script>
 <script src="device.js"></script>
+<script src="extras.js"></script>
 </body>
 </html>
