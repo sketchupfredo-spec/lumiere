@@ -10,7 +10,7 @@
   const dStr = v => (v > 0 ? '+' : v < 0 ? '−' : '±') + num(Math.abs(v)) + ' ' + IL;
   const navIcon = (t, s) => { const b = document.querySelector('nav [data-tab="' + t + '"] svg'); return b ? b.outerHTML.replace('<svg ', `<svg class="xi" style="width:${s || 22}px;height:${s || 22}px" `) : ''; };
   const emo = e => `<span class="xe">${e}</span>`;
-  const VERSION = 70;
+  const VERSION = 71;
 
   document.head.insertAdjacentHTML('beforeend', `<style>
 #intro,#about{position:fixed;inset:0;z-index:60;background:linear-gradient(180deg,#15171b,#0b0c0e);color:#f2f3f5;display:flex;flex-direction:column;padding:calc(14px + env(safe-area-inset-top)) 20px calc(18px + env(safe-area-inset-bottom))}
@@ -58,17 +58,21 @@
 #about details{background:#191c22;border:1px solid #2c3038;border-radius:12px;padding:12px 14px;font-size:14px;line-height:1.5;color:#cfd3da}
 #about summary{font-size:15px;color:#f2f3f5;cursor:pointer}
 #about .small{font-size:12.5px;color:#8d93a0;line-height:1.5}
-#wxchip{display:flex;align-items:center;gap:8px;margin:2px 0 10px;padding:7px 10px;border-radius:12px;background:#16202c;border:1px solid #2a3b52;font-size:13px;color:#cfe0f5;cursor:pointer;white-space:nowrap;overflow:hidden;-webkit-tap-highlight-color:transparent}
-#wxchip .ic{font-size:19px;flex:none}
+#wxrow{display:flex;align-items:center;gap:6px;margin:0 0 6px}
+#wxrow h2{margin:0!important;flex:1;min-width:0;letter-spacing:.4px!important;font-size:12px!important;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#wxslot{flex:none;max-width:62%}
+#wxchip{display:flex;align-items:center;gap:4px;padding:3px 5px 3px 6px;border-radius:10px;background:#16202c;border:1px solid #2a3b52;font-size:12px;line-height:18px;color:#cfe0f5;cursor:pointer;white-space:nowrap;overflow:hidden;-webkit-tap-highlight-color:transparent}
+#wxchip .ic{font-size:15px;flex:none}
 #wxchip .tx{overflow:hidden;text-overflow:ellipsis;min-width:0}
 #wxchip b{color:#fff}
-#wxchip .ev{margin-left:auto;flex:none;font-weight:700;color:#9cc7ff;background:#0d1622;border-radius:8px;padding:3px 7px}
-#wxchip .ch{flex:none;color:#7c8ea5;font-size:15px;width:12px;text-align:center}
+#wxchip .ev{flex:none;font-weight:700;color:#9cc7ff;background:#0d1622;border-radius:7px;padding:0 5px}
+#wxchip .ch{flex:none;color:#7c8ea5;font-size:13px;width:9px;text-align:center}
+#wxdet .ttl{font-weight:700;color:#fff;margin-bottom:4px}
 #wxchip.meas{background:#1d1a12;border-color:#4a3d1f;color:#ecdcb8}
 #wxchip.meas .ev{color:#ffd27a;background:#14110a}
 #wxchip.man{background:#1b1d22;border-color:#353943;color:#d5d8de}
 #wxchip.man .ev{color:#e8eaee;background:#111316}
-#wxdet{margin:-4px 0 10px;padding:10px 12px;border-radius:12px;background:#0f151d;border:1px solid #223246;font-size:13px;line-height:1.45;color:#c4cfdc}
+#wxdet{margin:0 0 10px;padding:10px 12px;border-radius:12px;background:#0f151d;border:1px solid #223246;font-size:13px;line-height:1.45;color:#c4cfdc}
 #wxdet .r{display:flex;justify-content:space-between;gap:10px;padding:2px 0}
 #wxdet .r span:last-child{color:#fff;font-weight:600;text-align:right}
 #wxdet .tips p{margin:8px 0 0;color:#a9b8ca}
@@ -76,7 +80,7 @@
 #wxdet .seg2 button{flex:1;padding:8px 4px;border-radius:9px;border:1px solid #2a3b52;background:#16202c;color:#cfe0f5;font:inherit;font-size:12.5px}
 #wxdet .seg2 button.on{background:#ff9f2e;color:#1b1003;border-color:#ff9f2e;font-weight:700}
 html.night #wxchip,html.night #wxdet{background:#140404;border-color:#3a0d0a;color:#b8463c}
-html.night #wxchip b,html.night #wxdet .r span:last-child{color:#d65a4c}
+html.night #wxdet .ttl,html.night #wxchip b,html.night #wxdet .r span:last-child{color:#d65a4c}
 html.night #wxchip .ev{background:#0c0202;color:#d65a4c}
 html.night #wxdet .seg2 button{background:#1a0505;border-color:#3a0d0a;color:#b8463c}
 html.night #wxdet .seg2 button.on{background:#7a1a14;color:#ffd0c8;border-color:#7a1a14}
@@ -299,14 +303,18 @@ html.night #wxdet .seg2 button.on{background:#7a1a14;color:#ffd0c8;border-color:
     const box = document.getElementById('wxchip-box'); if (!box) return;
     box.setAttribute('data-noi18n', '');
     const m = measuredOk(), src = srcOf(), r = lightInfo();
-    let ic, txt, badge = evStr(ex.ev / 3), cls = '';
-    if (m) { ic = '⚪'; txt = L('<b>Mesuré</b> avec ton appareil', '<b>Metered</b> with your camera') + (ex.measured.time ? ' · ' + ex.measured.time : ''); cls = 'meas'; }
-    else if (src === 'manual') { ic = '✋'; txt = L('<b>Lumière choisie</b> à la main', '<b>Light chosen</b> by hand'); cls = 'man'; }
-    else if (!r) { ic = '📍'; txt = L('<b>Position non activée</b> · lumière par défaut', '<b>No location</b> · default light'); cls = 'man'; }
-    else if (r.night) { ic = '🌙'; txt = L('<b>Nuit</b> · choisis la situation', '<b>Night</b> · choose the situation'); }
-    else if (src === 'clear') { ic = '☀️'; txt = L('<b>Ciel dégagé</b> (choisi)', '<b>Clear sky</b> (chosen)'); }
-    else if (!r.h) { ic = '☀️'; txt = L('<b>Ciel dégagé supposé</b> · pas de météo', '<b>Clear sky assumed</b> · no forecast'); }
-    else { const s = skyLabel(r.h, r.alt); ic = s[0]; txt = `<b>${s[1]}</b> · ${hh(r.h.slot)}`; const d = r.corr + r.snow; if (Math.abs(d) > 0.01) badge = dStr(d); }
+    let ic, txt, full, badge = evStr(ex.ev / 3), cls = '';
+    if (m) { ic = '⚪'; txt = L('Mesuré', 'Metered'); full = L('Mesuré avec ton appareil', 'Metered with your camera') + (ex.measured.time ? ' · ' + ex.measured.time : ''); cls = 'meas'; }
+    else if (src === 'manual') { ic = '✋'; txt = L('Manuel', 'Manual'); full = L('Lumière choisie à la main', 'Light chosen by hand'); cls = 'man'; }
+    else if (!r) { ic = '📍'; txt = L('Sans GPS', 'No GPS'); full = L('Position non activée : lumière par défaut', 'No location: default light'); cls = 'man'; }
+    else if (r.night) { ic = '🌙'; txt = L('Nuit', 'Night'); full = L('Nuit : choisis la situation', 'Night: choose the situation'); }
+    else if (src === 'clear') { ic = '☀️'; txt = L('Dégagé', 'Clear'); full = L('Ciel dégagé (choisi)', 'Clear sky (chosen)'); }
+    else if (!r.h) { ic = '☀️'; txt = L('Dégagé ?', 'Clear?'); full = L('Ciel dégagé supposé : pas de météo', 'Clear sky assumed: no forecast'); }
+    else {
+      const s = skyLabel(r.h, r.alt); ic = s[0]; full = s[1] + ' · ' + hh(r.h.slot);
+      txt = r.h.snowing || r.h.rain || r.h.fog || r.h.total < 20 ? s[1].replace(/ \d+ %$/, '') : r.h.total + ' %';
+      const d = r.corr + r.snow; if (Math.abs(d) > 0.01) badge = dStr(d);
+    }
     let det = '';
     if (open) {
       const rows = [], row = (a, b) => rows.push(`<div class="r"><span>${a}</span><span>${b}</span></div>`);
@@ -326,10 +334,13 @@ html.night #wxdet .seg2 button.on{background:#7a1a14;color:#ffd0c8;border-color:
       tips.push(m ? L('⚪ La mesure de ton appareil reste prioritaire. Touche « Météo » pour revenir à l\'estimation.', '⚪ Your camera\'s reading takes priority. Tap “Weather” to go back to the estimate.')
         : L('⚪ Pour plus de précision, mesure avec la boule : la mesure remplace la météo.', '⚪ For more precision, meter with the ball: the reading replaces the weather.'));
       const on = k => !m && src === k ? ' class="on"' : '';
-      det = `<div id="wxdet">${rows.join('')}<div class="tips">${tips.map(t => '<p>' + t + '</p>').join('')}</div>
+      det = `<div id="wxdet"><div class="ttl">${ic} ${full}</div>${rows.join('')}<div class="tips">${tips.map(t => '<p>' + t + '</p>').join('')}</div>
         <div class="seg2"><button data-src="wx"${on('wx')}>☁️ ${L('Météo', 'Weather')}</button><button data-src="clear"${on('clear')}>☀️ ${L('Ciel dégagé', 'Clear sky')}</button><button data-src="manual"${on('manual')}>✋ ${L('Choisir', 'Choose')}</button></div></div>`;
     }
-    box.innerHTML = `<div id="wxchip" class="${cls}"><span class="ic">${ic}</span><span class="tx">${txt}</span><span class="ev">${badge}</span><span class="ch">${open ? '⌄' : '›'}</span></div>` + det;
+    let slot = document.getElementById('wxslot');
+    if (!slot) { const h2 = box.previousElementSibling; const row = document.createElement('div'); row.id = 'wxrow'; h2.before(row); row.appendChild(h2); slot = document.createElement('span'); slot.id = 'wxslot'; slot.setAttribute('data-noi18n', ''); row.appendChild(slot); }
+    slot.innerHTML = `<span id="wxchip" class="${cls}" title="${full.replace(/"/g, '&quot;')}"><span class="ic">${ic}</span><span class="tx">${txt}</span><span class="ev">${badge}</span><span class="ch">${open ? '⌄' : '›'}</span></span>`;
+    box.innerHTML = det;
   }
   document.addEventListener('click', e => {
     if (e.target.closest('#wxchip')) { open = !open; renderChip(); return; }
