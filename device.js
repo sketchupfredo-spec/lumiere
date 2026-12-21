@@ -55,6 +55,46 @@ html.night #dev-keys button{background:#120000;border-color:#3a0000;color:#ff3b2
 html.night #dev-model{color:#7a1a14}
 html.night #dev-menu-pop{background:#0a0000;border-color:#3a0000}
 
+/* Icônes des touches : ⟳ (position / maintenant) et 🔧 (outils) plus grandes */
+html body #dev-keys #dk-now,html body #dev-keys #dk-gear{font-size:26px!important;line-height:1!important}
+html body #dev-keys #dk-now{font-weight:900!important}
+/* Forme Sekonic L-478 : tête de mesure sur un col, grand boîtier, touches dans l'écran (gris ; mode Nuit noir et rouge) */
+html:not(.night) body #dev{background:radial-gradient(90% 50% at 50% 0%,#202125,#050506 75%)!important}
+html:not(.night) body #dev-dome{height:132px!important;margin-bottom:-8px!important;align-items:flex-start!important;padding-top:2px}
+html:not(.night) body #dev-dome .collar{width:112px!important;height:112px!important;transform:none!important;background:radial-gradient(circle at 50% 35%,#6b6e74,#3b3d42 60%,#232428)!important;
+  box-shadow:0 4px 10px rgba(0,0,0,.8),inset 0 2px 1px rgba(255,255,255,.35),inset 0 -4px 8px rgba(0,0,0,.7)!important;z-index:2}
+html:not(.night) body #dev-dome .collar::before{inset:9px!important;background:radial-gradient(circle,#0b0b0d 0 60%,#1d1e22 100%)!important;box-shadow:inset 0 0 0 1px #000,inset 0 3px 6px rgba(0,0,0,.9)!important}
+html:not(.night) body #dev-dome .ball{width:86px!important;height:86px!important}
+html:not(.night) body #dev-dome::after{content:'';position:absolute;left:50%;bottom:0;width:78px;height:30px;transform:translateX(-50%);z-index:1;
+  background:linear-gradient(90deg,#3b3d42,#6b6e74 45%,#45474c);clip-path:polygon(14% 0,86% 0,100% 100%,0 100%);box-shadow:inset 0 1px 0 rgba(255,255,255,.35)}
+html:not(.night) body #dev-body{border-radius:30px!important;padding:16px 26px 10px 12px!important;background:linear-gradient(100deg,#55585e 0%,#7b7e85 6%,#62656b 14%,#4d5055 60%,#5a5d63 100%)!important;
+  box-shadow:0 0 0 2px #2b2d31,inset 0 1px 0 rgba(255,255,255,.35),inset 2px 0 2px rgba(255,255,255,.35),inset -2px 0 4px rgba(0,0,0,.6),0 14px 30px rgba(0,0,0,.8)!important}
+html:not(.night) body #dev-body::before,html:not(.night) body #dev-body::after{top:24%!important;height:70px!important;width:6px!important}
+html:not(.night) body #dev-brand{padding-top:0!important;margin-bottom:10px!important;font-size:17px!important;letter-spacing:3px!important;
+  background:none!important;-webkit-text-fill-color:#1e1f22!important;color:#1e1f22!important;text-shadow:0 1px 0 rgba(255,255,255,.25)}
+html:not(.night) body #dev-screen{border-radius:10px 10px 0 0!important;border:5px solid #050506!important;border-bottom:0!important;outline:1px solid #2a2c31!important}
+html:not(.night) body #dev-keys{margin:0!important;gap:0!important;border:5px solid #050506;border-top:1px solid #2a2c31;border-radius:0 0 10px 10px;background:#050506;outline:1px solid #2a2c31}
+html:not(.night) body #dev-keys button{height:44px!important;border-radius:0!important;background:linear-gradient(#3a3c42,#1c1d21)!important;border:0!important;border-right:1px solid #050506!important;box-shadow:inset 0 1px 0 rgba(255,255,255,.12)!important;color:#e8eaee!important}
+html:not(.night) body #dev-keys button:first-child{border-radius:0 0 0 6px!important}
+html:not(.night) body #dev-keys button:last-child{border-radius:0 0 6px 0!important;border-right:0!important}
+html:not(.night) body #dev-low{margin-top:12px!important}
+html:not(.night) body #dev-menu{width:64px!important;height:64px!important;background:radial-gradient(circle at 50% 35%,#55585e,#2b2d31 75%)!important;border:2px solid #000!important;color:#e8eaee!important;
+  box-shadow:0 0 0 3px #2b2d31,0 0 0 5px rgba(255,255,255,.08),inset 0 2px 2px rgba(255,255,255,.18),0 3px 6px rgba(0,0,0,.7)!important}
+html:not(.night) body #dev-model{margin-top:10px!important;font-size:12px!important;letter-spacing:2px!important;color:#232427!important;text-align:center;line-height:1.3}
+
+
+html.night body #dev-dome{height:132px!important;margin-bottom:-8px!important;align-items:flex-start!important;padding-top:2px}
+html.night body #dev-dome .collar{width:112px!important;height:112px!important;transform:none!important}
+html.night body #dev-dome .ball{width:86px!important;height:86px!important}
+html.night body #dev-dome::after{content:'';position:absolute;left:50%;bottom:0;width:78px;height:30px;transform:translateX(-50%);z-index:1;background:#140000;clip-path:polygon(14% 0,86% 0,100% 100%,0 100%)}
+html.night body #dev-body{border-radius:30px!important;padding:16px 26px 10px 12px!important}
+html.night body #dev-brand{padding-top:0!important;margin-bottom:10px!important;font-size:17px!important;letter-spacing:3px!important}
+html.night body #dev-screen{border-radius:10px 10px 0 0!important;border-bottom:0!important}
+html.night body #dev-keys{margin:0!important;gap:0!important;border:5px solid #000;border-top:1px solid #2a0000;border-radius:0 0 10px 10px;background:#000}
+html.night body #dev-keys button{height:44px!important;border-radius:0!important;border:0!important;border-right:1px solid #000!important}
+html.night body #dev-low{margin-top:12px!important}
+html.night body #dev-menu{width:64px!important;height:64px!important}
+html.night body #dev-model{margin-top:10px!important;font-size:12px!important;letter-spacing:2px!important;text-align:center;line-height:1.3}
 /* Boîtier en plastique gris, grosse boule, éclairage blanc chaud au toucher (mode Nuit : noir et rouge) */
 #dev-dome{height:72px;margin-bottom:-20px}
 #dev-dome .collar{width:118px;height:118px;transform:translateY(38px)}
@@ -126,7 +166,7 @@ html:not(.night) #dev-scroll.drag #dev-thumb{background:repeating-linear-gradien
     if (pos === 'fixed' || el.classList.contains('sheet') || el.id === 'ar' || el.id === 'stick' || el.id === 'pop') return;
     screenEl.appendChild(el);
   });
-  $('dev-model').textContent = 'Lumière Pro · ' + (BODY.short || CAM).replace(/^Sony\s+/i, '');
+  $('dev-model').innerHTML = 'Lumière Pro<br>' + esc((BODY.short || CAM).replace(/^Sony\s+/i, ''));
 
   // Le défilement se fait dans l'écran
   const _scrollTo = window.scrollTo.bind(window);
@@ -166,7 +206,7 @@ html:not(.night) #dev-scroll.drag #dev-thumb{background:repeating-linear-gradien
       <button data-go="log">📓 Carnet</button>
       <button data-go="help">📘 Aide-mémoire Sony</button>
       <button data-go="gear">🔧 Mon matériel et langue</button>
-      <p class="small mut" style="text-align:center;margin:6px 0 2px">Version 56</p></div>`);
+      <p class="small mut" style="text-align:center;margin:6px 0 2px">Version 65</p></div>`);
     $('dev-menu-pop').addEventListener('click', ev => {
       const b = ev.target.closest('[data-go]'); if (!b) return;
       $('dev-menu-pop').remove();

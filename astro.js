@@ -269,7 +269,7 @@ function renderMoonTool() {
   $('mo-sub').textContent = `Lune éclairée à ${Math.round(ill * 100)} % · point de départ (règle « Looney 11 »), à affiner avec l'histogramme`;
   // Taille dans l'image
   const ang = 2 * Math.atan(1737.4 / moonCoords(toDays(date)).dist);
-  const ec = effCrop(l), sensorH = 24 / ec, pxH = BODY.px * 2 / 3 / (BODY.crop === 1 && ec > 1 ? 1.5 : 1);
+  const ec = effCrop(l), sensorH = BODY.crop === 1 && ec > 1 ? 24 / ec : BODY.sensorW * (BODY.aspect || 2 / 3), pxH = BODY.px * (BODY.aspect || 2 / 3) / (BODY.crop === 1 && ec > 1 ? BODY.apsCrop : 1);
   const mm = f * ang, frac = mm / sensorH, px = Math.round(frac * pxH);
   const fFill = Math.round(sensorH / 3 / ang);
   $('mo-size').innerHTML = `À ${f} mm, la Lune mesure <b>≈ ${px} pixels</b> de diamètre, soit <b>${fr(Math.round(frac * 1000) / 10)} %</b> de la hauteur de l'image.<br><span class="small">Pour qu'elle remplisse un tiers de la hauteur, il faudrait ≈ ${fFill} mm : ${f < fFill ? 'recadre ensuite, ou' : ''} compose-la avec un paysage pour lui donner de l'importance.</span>`;

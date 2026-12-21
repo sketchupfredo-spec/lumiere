@@ -99,7 +99,7 @@ function refreshCtx() {
   const loc = activeSpot ? '📍 ' + activeSpot.name : lat != null ? '📍 Ma position' : '📍 Position non activée';
   const time = when ? '🕒 ' + when.toLocaleString('fr-FR', { weekday: 'short', day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }) : '🕒 Maintenant';
   const l = curLens();
-  let gear = '📷 ' + CAM + ' · ' + (l.short || l.name.replace(/^Sony\s+/i, '').replace(/\s+f\/.*$/, '').replace(/\s*\(.*\)$/, ''));
+  let gear = '📷 ' + CAM + ' · ' + (l.short || l.name.replace(/^(Sony|Canon|Nikon|Fujifilm|Panasonic Lumix|Panasonic|OM System)\s+/i, '').replace(/\s+f\/.*$/, '').replace(/\s*\(.*\)$/, ''));
   if (tab === 'flash') { const F = flashById(fl.flashId); gear += F ? ' · ⚡ ' + F.short : ' · ⚡ aucun flash'; }
   if (tab === 'night') gear = '📷 ' + CAM;
   const sig = [loc, time, gear, tab, lat == null].join('|');

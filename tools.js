@@ -345,7 +345,7 @@ function renderTL() {
   const warns = [];
   const internal = BODY.interval !== false;
   if (iv < 1) { warns.push('Intervalle minimal : 1 s. La vidéo sera plus courte, ou allonge la durée de la scène.'); iv = 1; shots = Math.round(ev * 60); }
-  if (iv > 60 && internal) { warns.push('La fonction intervalle des Sony va jusqu\'à 60 s : fais une vidéo plus longue ou une scène plus courte.'); iv = 60; shots = Math.round(ev); }
+  if (iv > 60 && internal && BODY.brand === 'Sony') { warns.push('La fonction intervalle des Sony va jusqu\'à 60 s : fais une vidéo plus longue ou une scène plus courte.'); iv = 60; shots = Math.round(ev); }
   if (shots > 9999 && internal) { warns.push('Maximum 9999 photos par série.'); shots = 9999; }
   const ivR = Math.round(iv);
   const realVid = shots / fps;
@@ -437,23 +437,23 @@ $('log-export').addEventListener('click', async () => {
 function helpList() { return [
   ['Zébras', 'Repère les zones qui vont être brûlées (hachures).', menuPath('zebra')],
   ['Focus peaking', 'Souligne en couleur les zones nettes en mise au point manuelle (indispensable avec un objectif manuel).', menuPath('peak')],
-  ['Loupe de mise au point', 'Grossit l\'image pour une mise au point précise en MF.', '« Loupe mise au point » ou « Assist. MF » ; assigne-la à une touche personnalisée'],
-  [BODY.eye === 'btn' ? 'Eye AF (par bouton)' : 'Eye AF (humain / animal)', BODY.eye === 'btn' ? 'L\'appareil fait la mise au point sur l\'œil tant que tu maintiens le bouton.' : 'L\'appareil détecte et suit l\'œil' + (BODY.eyeNote === 'fw3' ? ' (micrologiciel 3.0 ou plus).' : '.'), menuPath(BODY.eye === 'btn' ? 'eyeBtn' : 'eyeRt')],
-  ['Suivi du sujet', 'Garde la mise au point sur un sujet qui bouge.', '« Mode mise au point » AF-C + « Zone mise au point » → Suivi'],
+  ['Loupe de mise au point', 'Grossit l\'image pour une mise au point précise en MF.', menuPath('loupe')],
+  BODY.eye === 'ovf' ? ['Mise au point sur l\'œil', 'Place le collimateur AF sur l\'œil le plus proche du modèle.', menuPath('eyeRt')] : [BODY.eye === 'btn' ? 'Eye AF (par bouton)' : 'Eye AF (humain / animal)', BODY.eye === 'btn' ? 'L\'appareil fait la mise au point sur l\'œil tant que tu maintiens le bouton.' : 'L\'appareil détecte et suit l\'œil' + (BODY.eyeNote === 'fw3' ? ' (micrologiciel 3.0 ou plus).' : '.'), menuPath(BODY.eye === 'btn' ? 'eyeBtn' : 'eyeRt')],
+  ['Suivi du sujet', 'Garde la mise au point sur un sujet qui bouge.', menuPath('track')],
   ['Déclencher sans objectif', 'Obligatoire pour les objectifs sans contacts électroniques (objectifs manuels).', menuPath('nolens')],
   ['Aperçu de l\'exposition', 'À désactiver avec le flash, sinon l\'écran est noir en mode M.', menuPath('lv')],
-  ['Mode de mesure', 'Multizone, centrale, spot, moyenne, ou pondération hautes lumières.', 'Touche Fn → « Mode de mesure »'],
-  ['Rafale', BODY.fps ? `Jusqu'à ${BODY.fps} images par seconde sur le ${CAM}.` : 'Prise de vue en continu.', BODY.fps >= 10 ? 'Mode d\'entraînement → « Prise de vue en continu » : Hi+' : 'Mode d\'entraînement → prise de vue en continu, la cadence la plus rapide'],
-  ['Bracketing', 'Plusieurs photos à expositions différentes (HDR, contre-jour).', 'Mode d\'entraînement → « Bracket continu », 3 vues, 1,0 IL'],
-  ['Retardateur 2 s', 'Évite le flou de bougé au déclenchement sur trépied.', 'Mode d\'entraînement → Retardateur 2 s'],
+  ['Mode de mesure', 'Multizone, centrale, spot, moyenne, ou pondération hautes lumières.', menuPath('meter')],
+  ['Rafale', BODY.fps ? `Jusqu'à ${BODY.fps} images par seconde sur le ${CAM}.` : 'Prise de vue en continu.', BODY.brand !== 'Sony' ? menuPath('burst') : BODY.fps >= 10 ? 'Mode d\'entraînement → « Prise de vue en continu » : Hi+' : 'Mode d\'entraînement → prise de vue en continu, la cadence la plus rapide'],
+  ['Bracketing', 'Plusieurs photos à expositions différentes (HDR, contre-jour).', menuPath('brkt')],
+  ['Retardateur 2 s', 'Évite le flou de bougé au déclenchement sur trépied.', menuPath('timer')],
   BODY.interval === false ? ['Timelapse', 'Pas de fonction intervalle intégrée sur le ' + CAM + '.', 'Utilise une télécommande intervallomètre filaire'] : ['Prise de vue par intervalle', 'Pour les timelapses' + (BODY.eyeNote === 'fw3' ? ' (micrologiciel 3.0 ou plus).' : '.'), menuPath('interval')],
   ['Réduction du bruit en pose longue', 'Améliore les poses longues mais double le temps d\'attente.', menuPath('nr')],
-  ['SteadyShot', BODY.ibis ? 'Stabilisation du capteur : à couper sur trépied.' : 'Stabilisation des objectifs OSS : à couper sur trépied.', menuPath('ss')],
+  [BODY.brand === 'Canon' ? 'Stabilisation (IS)' : BODY.brand === 'Nikon' ? 'Réduction de vibration (VR)' : BODY.brand === 'Fujifilm' ? 'Stabilisation (IBIS / OIS)' : BODY.brand === 'Panasonic' ? 'Stabilisateur (Dual I.S.)' : BODY.brand === 'OM System' ? 'Stabilisateur (IS)' : BODY.brand === 'Sony' ? 'SteadyShot' : BODY.brand === 'Pentax' ? 'Stabilisation SR' : 'Stabilisation', BODY.ibis ? 'Stabilisation du capteur : à couper sur trépied.' : 'Stabilisation des objectifs OSS : à couper sur trépied.', menuPath('ss')],
   ['Mode silencieux', 'Obturateur électronique : discret, mais attention aux lumières LED qui clignotent.', menuPath('silent')],
   ['Format RAW', 'Plus de latitude pour récupérer ciel et ombres.', menuPath('raw')],
   ['Mon Menu', 'Regroupe tes réglages favoris sur une page.', menuPath('my')]
 ]; }
-$('help-list').innerHTML = `<p class="small mut" style="margin:0 0 6px">Menus du <b>${CAM}</b> (${BODY.gen === 'new' ? 'nouveaux menus Sony, depuis 2020' : 'menus Sony à onglets numérotés'}). Les noms peuvent varier légèrement selon la version du micrologiciel.</p>` + helpList().map(h => `<div class="row" style="align-items:flex-start;flex-direction:column;gap:2px"><b>${h[0]}</b><span class="small">${h[1]}</span><span class="small" style="color:var(--acc)">${h[2]}</span></div>`).join('');
+$('help-list').innerHTML = `<p class="small mut" style="margin:0 0 6px">Menus du <b>${CAM}</b> (${BODY.gen === 'new' ? 'nouveaux menus Sony, depuis 2020' : BODY.gen === 'canon' ? 'menus Canon à onglets de couleur' : BODY.gen === 'nikon' ? 'menus Nikon' : BODY.gen === 'fuji' ? 'menus Fujifilm' : BODY.gen === 'pana' ? 'menus Panasonic Lumix' : BODY.gen === 'generic' ? 'indications générales, les noms exacts varient selon le modèle' : BODY.gen === 'om' ? 'menus OM System / Olympus' : BODY.gen === 'canondslr' ? 'menus des reflex Canon' : BODY.gen === 'nikondslr' ? 'menus des reflex Nikon' : 'menus Sony à onglets numérotés'}). Les noms peuvent varier légèrement selon la version du micrologiciel.</p>` + helpList().map(h => `<div class="row" style="align-items:flex-start;flex-direction:column;gap:2px"><b>${h[0]}</b><span class="small">${h[1]}</span><span class="small" style="color:var(--acc)">${h[2]}</span></div>`).join('');
 
 /* ================= DÉMARRAGE ================= */
 renderSpots(); renderMoon(); renderAstro(); buildNDOptions(); renderTL(); renderWB(); renderLog(); renderWeather();

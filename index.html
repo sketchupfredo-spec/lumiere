@@ -188,7 +188,7 @@ html.night #btn-night{background:#170000}
     <div class="dof" id="dof"></div>
     <details class="more"><summary>💡 Conseils <span class="cam">a6400</span></summary><ul id="tips"></ul></details>
     <details class="more"><summary>⇄ Combinaisons équivalentes <span class="mut" id="equiv-iso"></span></summary><table id="equiv"></table>
-    <p class="small mut">Mode <b>M</b> : règle ces valeurs directement. Mode <b>A</b> ou <b>S</b> : ton <span class="cam">a6400</span> mesure lui-même, ajuste surtout la <b>correction d'exposition</b> (molette, ±5 IL).</p></details>
+    <p class="small mut">Mode <b>M</b> : règle ces valeurs directement. Mode <b class="mA">A</b> ou <b class="mS">S</b> : ton <span class="cam">a6400</span> mesure lui-même, ajuste surtout la <b>correction d'exposition</b> (molette, ±5 IL).</p></details>
   </div>
 
   <div class="card">
@@ -409,9 +409,10 @@ html.night #btn-night{background:#170000}
     <div id="body-specs"></div>
     <label>Changer de boîtier<select id="body-sel"></select></label>
     <div id="body-custom" hidden>
-      <label>Nom<input type="text" id="bc-name" placeholder="ex. Sony a6400 de Paul"></label>
+      <label>Marque<select id="bc-brand"><option value="Sony">Sony</option><option value="Canon">Canon</option><option value="Nikon">Nikon</option><option value="Fujifilm">Fujifilm</option><option value="Panasonic">Panasonic</option><option value="OM System">OM System / Olympus</option><option value="Sigma">Sigma</option><option value="Leica">Leica</option><option value="Ricoh">Ricoh</option><option value="Pentax">Pentax</option><option value="Hasselblad">Hasselblad</option><option value="Autre">Autre marque</option></select></label>
+      <label>Nom<input type="text" id="bc-name" placeholder="ex. Fujifilm X-T5 de Paul"></label>
       <div class="f2">
-        <label>Capteur<select id="bc-sensor"><option value="apsc">APS-C (×1,5)</option><option value="ff">Plein format</option></select></label>
+        <label>Capteur<select id="bc-sensor"><option value="apsc">APS-C</option><option value="ff">Plein format</option><option value="mft">Micro 4/3</option><option value="one">1 pouce</option><option value="mf">Moyen format</option></select></label>
         <label>Mégapixels<input type="number" id="bc-mpx" inputmode="numeric" placeholder="24"></label>
       </div>
       <div class="f2">
@@ -450,7 +451,7 @@ html.night #btn-night{background:#170000}
     <div id="lens-results"></div>
     <details class="more" id="lens-manual"><summary>✏️ Pas dans la base ? Saisie manuelle</summary>
     <select id="preset" hidden></select>
-    <label>Nom<input type="text" id="l-name" placeholder="ex. Sony E 18-135 mm"></label>
+    <label>Nom<input type="text" id="l-name" placeholder="ex. 18-135 mm f/3.5-5.6"></label>
     <div class="f2">
       <label>Focale min (mm)<input type="number" id="l-fmin" inputmode="numeric" placeholder="18"></label>
       <label>Focale max (mm)<input type="number" id="l-fmax" inputmode="numeric" placeholder="135"></label>
@@ -463,7 +464,7 @@ html.night #btn-night{background:#170000}
     <label>Ouverture min (f/)<input type="number" id="l-nmin" step="1" inputmode="numeric" value="22"></label>
     <label class="check"><input type="checkbox" id="l-oss">Stabilisé (OSS, VC, OS…)</label>
     <label class="check"><input type="checkbox" id="l-mf">Mise au point manuelle (objectif sans contacts)</label>
-    <label>Format<select id="l-fmt"><option value="apsc">APS-C</option><option value="ff">Plein format (FE)</option></select></label>
+    <label>Format<select id="l-fmt"><option value="apsc">APS-C</option><option value="ff">Plein format</option><option value="mft">Micro 4/3</option></select></label>
     <p class="warn" id="l-err" hidden></p>
     <button class="primary" id="btn-add-lens">Ajouter l'objectif</button></details>
   </div>
@@ -524,8 +525,10 @@ const MY_LENSES = [
   { id: 'my-55210', name: 'Sony E 55-210 mm f/4.5-6.3 OSS', fmin: 55, fmax: 210, nw: 4.5, nt: 6.3, nmin: 22, oss: true , fmt: 'apsc'},
   { id: 'my-7a6', name: '7Artisans 6 mm f/2 Fisheye', fmin: 6, fmax: 6, nw: 2, nt: 2, nmin: 16, oss: false, mf: true , fmt: 'apsc'}
 ];
-const FALLBACK = Object.assign({ id: 'kit' }, BODY.sensor === 'ff' ? LENS_DB.find(l => /28-70 mm f\/3.5/.test(l.name)) : LENS_DB[0]);
+const FALLBACK = Object.assign({ id: 'kit' }, (BODY.sensor === 'ff' ? LENS_DB.find(l => lensFits(l) && l.fmt === 'ff' && l.fmin >= 24 && l.fmin <= 28 && l.fmax <= 105) : LENS_DB.find(l => lensFits(l) && l.fmt === 'apsc' && !l.mf)) || LENS_DB.find(l => lensFits(l) === true && !l.mf) || LENS_DB[0]);
 let lenses = store.get('lenses', []);
+// Compact : l'objectif intégré remplace la liste (les objectifs enregistrés restent en mémoire pour un autre boîtier)
+if (BODY.fixedLens) { lenses = [BODY.fixedLens]; }
 // (le matériel de chaque utilisateur se choisit à l'écran d'accueil, voir share.js)
 
 const APERTURES = [1.2,1.4,1.6,1.8,2,2.2,2.5,2.8,3.2,3.5,4,4.5,5,5.6,6.3,7.1,8,9,10,11,13,14,16,18,20,22,25,29,32];
@@ -562,7 +565,7 @@ function apsFor(l, f) {
   return [mx].concat(list);
 }
 // Objectif APS-C sur boîtier plein format : l'appareil passe en recadrage APS-C (×1,5)
-const effCrop = l => (BODY.crop === 1 && l && l.fmt === 'apsc') ? 1.5 : BODY.crop;
+const effCrop = l => (BODY.crop === 1 && l && l.fmt === 'apsc') ? BODY.apsCrop : BODY.crop;
 // Vitesse limite à main levée : 1/(focale équiv.), × gain de stabilisation (estimé prudemment)
 const stabGain = l => Math.max(l.oss ? 4 : 1, BODY.ibis ? Math.pow(2, Math.round(BODY.ibis * 0.6)) : 1);
 const shakeLimit = (l, f) => (1 / (f * effCrop(l))) * stabGain(l);
@@ -866,6 +869,7 @@ function solveAuto(l, f, K100) {
   if (t < BODY.tFast / 1.1) {
     const stops = Math.log2(BODY.tFast / t);
     if (ex.mode === 'portrait') warns.push(`Trop de lumière pour f/${fr(N)} au ${snapSpeed(BODY.tFast)[1]} : avec un filtre <b>${ndName(stops)}</b> tu gardes le flou d'arrière-plan. Sans filtre, l'app ferme le diaphragme.` + vndTip(stops));
+    if (BODY.nd) warns.push(`Ton ${CAM} a un <b>filtre ND intégré</b> (${BODY.nd} IL) : active-le pour garder une grande ouverture en plein soleil.`);
     const Nneed = Math.sqrt(BODY.tFast * K100 * iso / 100);
     N = aps.find(a => a >= Nneed * 0.97) || aps[aps.length - 1];
     t = N * N * 100 / (K100 * iso);
@@ -983,7 +987,7 @@ function renderExpo() {
         tips.push(l.oss ? 'Laisse l\'OSS activé : il aide pour les filés horizontaux.' : 'Sans stabilisation, appuie-toi bien et privilégie un mouvement fluide.');
       } else {
         tips.push(l.mf ? 'Objectif manuel : préfocalise sur l\'endroit où passera le sujet.' : `AF-C + zone de mise au point <b>Suivi</b> : le ${CAM} suit le sujet (et ses yeux, humains ou animaux).`);
-        tips.push(`Mode d'entraînement <b>${BODY.fps >= 10 ? 'Continu Hi+' : 'Continu, à la cadence la plus rapide'}</b>${BODY.fps ? ` (jusqu'à ${BODY.fps} i/s sur le ${CAM})` : ''} : garde la meilleure image de la rafale.`);
+        tips.push(`Mode d'entraînement <b>${BODY.fps >= 10 ? (BODY.brand === 'Canon' ? 'Rafale haute vitesse +' : BODY.brand === 'Nikon' ? 'Continu H' : BODY.brand === 'Fujifilm' ? 'CH' : BODY.brand === 'Panasonic' ? 'Rafale H' : BODY.brand === 'OM System' ? 'Séquentiel H' : BODY.brand === 'Sony' ? 'Continu Hi+' : 'rafale la plus rapide') : 'Continu, à la cadence la plus rapide'}</b>${BODY.fps ? ` (jusqu'à ${BODY.fps} i/s sur le ${CAM})` : ''} : garde la meilleure image de la rafale.`);
       }
     } else {
       tips.push('Zébras (niveau 100+) pour repérer les zones brûlées.');
@@ -1061,23 +1065,25 @@ $('dist').value = ex.dist;
 
 /* ================= MATÉRIEL ================= */
 document.querySelectorAll('.cam').forEach(e => e.textContent = CAM);
+if (BODY.brand === 'Canon') { document.querySelectorAll('.mA').forEach(e => e.textContent = 'Av'); document.querySelectorAll('.mS').forEach(e => e.textContent = 'Tv'); }
 function renderBody() {
   const B = BODY;
   $('body-specs').innerHTML = [
     ['Modèle', B.name],
-    ['Capteur', (B.sensor === 'ff' ? 'Plein format' : 'APS-C (×1,5)') + ' · ' + B.mpx + ' Mpx'],
+    ['Capteur', (B.sensor === 'ff' ? 'Plein format' : (B.sensor === 'mft' ? 'Micro 4/3' : B.sensor === 'one' ? '1 pouce' : B.sensor === 'mf' ? 'Moyen format' : 'APS-C') + ' (×' + fr(B.crop) + ')') + ' · ' + B.mpx + ' Mpx'],
+    ['Monture', B.mount ? ({ E: 'Sony E', RF: 'Canon RF', Z: 'Nikon Z', X: 'Fujifilm X', EF: 'Canon EF (reflex)', F: 'Nikon F (reflex)', MFT: 'Micro 4/3', L: 'Monture L (Leica, Panasonic, Sigma)', fixed: 'Objectif intégré', EFM: 'Canon EF-M', K: 'Pentax K (reflex)', G: 'Fujifilm G (moyen format)', XCD: 'Hasselblad XCD (moyen format)' })[B.mount] || B.mount : 'non précisée'],
     ['ISO', B.isoMin + ' – ' + B.isoMax],
     ['Vitesses', '30 s – ' + snapSpeed(B.tFast)[1] + (B.eOnly ? ' (électronique)' : '')],
-    ['Synchro flash', snapSpeed(B.sync)[1]],
+    ['Synchro flash', '1/' + Math.round(1 / B.sync) + ' s'],
     ['Stabilisation', B.ibis ? 'Capteur stabilisé (≈ ' + fr(B.ibis) + ' IL)' : 'Objectif (OSS) seulement'],
     ['Intervalle (timelapse)', B.interval === true ? 'Oui' : B.interval === false ? 'Non (intervallomètre externe)' : 'À vérifier'],
     ['Flash', (flashById(fl.flashId) || { name: 'aucun (à choisir dans l\'onglet Flash)' }).name]
   ].map(r => `<div class="row"><span>${r[0]}</span><b style="text-align:right">${esc(r[1])}</b></div>`).join('');
-  $('body-sel').innerHTML = BODIES.map(b => `<option value="${b.id}">${b.name}</option>`).join('') + '<option value="custom">Autre boîtier (saisie manuelle)…</option>';
+  $('body-sel').innerHTML = bodyOptionsHTML() + '<option value="custom">Autre boîtier (saisie manuelle)…</option>';
   $('body-sel').value = B.custom ? 'custom' : B.id;
   $('body-custom').hidden = !B.custom;
   $('btn-body').hidden = true;
-  if (B.custom) { $('bc-name').value = B.name; $('bc-sensor').value = B.sensor; $('bc-mpx').value = Math.round(B.px * B.px * 2 / 3 / 1e6); $('bc-iso').value = B.isoMax; $('bc-tfast').value = String(Math.round(1 / B.tFast)); $('bc-sync').value = String(Math.round(1 / B.sync)); $('bc-ibis').value = String(Math.round(B.ibis)); $('bc-eonly').checked = !!B.eOnly; }
+  if (B.custom) { $('bc-name').value = B.name; $('bc-brand').value = B.brand || 'Autre'; $('bc-sensor').value = B.sensor; $('bc-mpx').value = B.mpx; $('bc-iso').value = B.isoMax; $('bc-tfast').value = String(Math.round(1 / B.tFast)); $('bc-sync').value = String(Math.round(1 / B.sync)); $('bc-ibis').value = String(Math.round(B.ibis)); $('bc-eonly').checked = !!B.eOnly; }
 }
 $('body-sel').addEventListener('change', e => {
   const v = e.target.value;
@@ -1087,12 +1093,12 @@ $('body-sel').addEventListener('change', e => {
 $('btn-body').addEventListener('click', () => {
   const v = $('body-sel').value;
   if (v === 'custom') {
-    const mpx = +$('bc-mpx').value || 24, ff = $('bc-sensor').value === 'ff';
+    const mpx = +$('bc-mpx').value || 24, ff = $('bc-sensor').value === 'ff', brand = $('bc-brand').value;
     const name = $('bc-name').value.trim() || 'Mon boîtier';
-    store.set('body', { custom: true, id: 'custom', name, sensor: ff ? 'ff' : 'apsc', sensorW: ff ? 35.8 : 23.5,
-      px: Math.round(Math.sqrt(mpx * 1e6 * 1.5)), isoMin: 100, isoMax: +$('bc-iso').value || 25600,
+    store.set('body', { custom: true, id: 'custom', brand, mount: { Sony: 'E', Canon: 'RF', Nikon: 'Z', Fujifilm: 'X', Panasonic: 'MFT', 'OM System': 'MFT', Sigma: 'L', Leica: 'L', Pentax: 'K' }[brand] || null, name, sensor: $('bc-sensor').value, sensorW: ff ? 35.8 : $('bc-sensor').value === 'mft' ? 17.3 : $('bc-sensor').value === 'one' ? 13.2 : $('bc-sensor').value === 'mf' ? 43.8 : brand === 'Canon' ? 22.3 : 23.5,
+      px: Math.round(Math.sqrt(mpx * 1e6 * (/^(mft|mf)$/.test($('bc-sensor').value) ? 4 / 3 : 1.5))), isoMin: 100, isoMax: +$('bc-iso').value || 25600,
       tFast: 1 / +$('bc-tfast').value, sync: 1 / +$('bc-sync').value, ibis: +$('bc-ibis').value, interval: null, eOnly: $('bc-eonly').checked });
-  } else store.set('body', { id: v });
+  } else { const b = BODIES.find(x => x.id === v); store.set('body', { id: v, brand: b ? b.brand : 'Sony' }); }
   location.reload(); // l'app redémarre avec le nouveau boîtier
 });
 // Recherche dans la base d'objectifs
@@ -1101,7 +1107,7 @@ function renderLensSearch() {
   if (!q) { $('lens-results').innerHTML = ''; return; }
   const res = searchLenses(q);
   $('lens-results').innerHTML = res.length ? res.map((l, i) => `
-    <div class="row"><div><b>${esc(l.name)}</b><br><span class="small mut">${l.fmt === 'ff' ? 'Plein format' : 'APS-C'}${l.oss ? ' · stabilisé' : ''}${l.mf ? ' · manuel' : ''}</span></div>
+    <div class="row"><div><b>${esc(l.name)}</b><br><span class="small mut">${fmtLabel(l)}${l.oss ? ' · stabilisé' : ''}${l.mf ? ' · manuel' : ''}${lensAdapter(l) ? ' · avec ' + lensAdapter(l) : ''}</span></div>
     <button class="del" style="background:#2f3340;color:var(--acc)" data-addlens="${i}">${lenses.some(x => x.name === l.name) ? '✓ Déjà là' : 'Ajouter'}</button></div>`).join('')
     : '<p class="small mut">Aucun objectif trouvé. Essaie autrement (ex. « 35 1.8 ») ou utilise le formulaire.</p>';
   document.querySelectorAll('[data-addlens]').forEach(b => b.addEventListener('click', () => {
@@ -1114,7 +1120,7 @@ function renderLensSearch() {
   }));
 }
 $('lens-search').addEventListener('input', renderLensSearch);
-$('lens-browse').innerHTML = lensOptionsHTML('— Tous les objectifs (' + LENS_DB.length + ') —');
+$('lens-browse').innerHTML = lensOptionsHTML('— Objectifs pour ton ' + CAM + ' (' + LENS_DB.filter(l => lensFits(l)).length + ') —');
 $('btn-lens-browse').addEventListener('click', () => {
   const v = $('lens-browse').value;
   if (v === '') return alert('Choisis d\'abord un objectif dans la liste.');
@@ -1128,9 +1134,10 @@ $('btn-lens-browse').addEventListener('click', () => {
 });
 function renderGear() {
   renderBody();
+  $('lens-browse').closest('.card').hidden = !!BODY.fixedLens;
   $('lens-list').innerHTML = lenses.length ? lenses.map(l => `
-    <div class="row"><div><b>${esc(l.name)}</b>${l.oss ? '<span class="pill">stabilisé</span>' : ''}${l.mf ? '<span class="pill" style="background:#3a3020;color:#ffb547">manuel</span>' : ''}<br><span class="small mut">${lensLabel(l)} · ≈ ${Math.round(l.fmin * effCrop(l))}${l.fmax > l.fmin ? '-' + Math.round(l.fmax * effCrop(l)) : ''} mm équiv. · jusqu'à f/${l.nmin}${BODY.crop === 1 && l.fmt === 'apsc' ? '<br><span style="color:var(--acc)">Objectif APS-C : le boîtier passe en recadrage APS-C (moins de pixels).</span>' : ''}</span></div>
-    <button class="del" data-id="${esc(l.id)}">Supprimer</button></div>`).join('')
+    <div class="row"><div><b>${esc(l.name)}</b>${l.oss ? '<span class="pill">stabilisé</span>' : ''}${l.mf ? '<span class="pill" style="background:#3a3020;color:#ffb547">manuel</span>' : ''}<br><span class="small mut">${lensLabel(l)} · ≈ ${Math.round(l.fmin * effCrop(l))}${l.fmax > l.fmin ? '-' + Math.round(l.fmax * effCrop(l)) : ''} mm équiv. · jusqu'à f/${l.nmin}${BODY.crop === 1 && l.fmt === 'apsc' ? '<br><span style="color:var(--acc)">Objectif APS-C : le boîtier passe en recadrage APS-C (moins de pixels).</span>' : ''}${lensFits(l) ? '' : '<br><span style="color:var(--warn,#ff7a66)">Monture différente de ton boîtier : avec une bague d\'adaptation seulement.</span>'}${lensAdapter(l) ? '<br><span style="color:var(--acc)">Monté avec la ' + lensAdapter(l) + ' (autofocus et ouverture conservés).</span>' : ''}</span></div>
+    ${l.fixed ? '<span class="small mut">Objectif intégré</span>' : `<button class="del" data-id="${esc(l.id)}">Supprimer</button>`}</div>`).join('')
     : '<p class="mut small" style="margin:0">Aucun objectif pour l\'instant. Ajoute le tien ci-dessous (choisis un modèle courant pour aller plus vite).</p>';
   document.querySelectorAll('#lens-list .del').forEach(b => b.addEventListener('click', () => {
     const l = lenses.find(x => x.id === b.dataset.id);
@@ -1187,6 +1194,10 @@ function triggerText(F, power, powerB) {
   if (F.id === 'it32') return `X5S sur la griffe, iT32 détaché sur son pied : même <b>canal</b> et même <b>ID</b> sur les deux. Sur le X5S : groupe A en mode <b>M</b>, puissance <b>${power}</b>.` + pb;
   if (F.sys === 'godox') return `Émetteur Godox X sur la griffe (X5S, X2T-S, XPro S…), ${F.short} sur pied en récepteur : même <b>canal</b> et même <b>ID</b>. Groupe A en mode <b>M</b>, puissance <b>${power}</b>.` + pb;
   if (F.sys === 'sony') return `Commandeur radio Sony (FA-WRC1M) ou un autre flash Sony en maître sur la griffe, ${F.short} en récepteur. Groupe A en mode <b>M</b>, puissance <b>${power}</b>.` + pb;
+  if (F.sys === 'canon') return `Émetteur radio Canon (ST-E10, ST-E3-RT) ou un autre flash Canon RT en maître sur la griffe, ${F.short} en récepteur. Groupe A en mode <b>M</b>, puissance <b>${power}</b>.` + pb;
+  if (F.sys === 'nikon') return `Commande sans fil Nikon (émetteur radio ou flash maître compatible) sur la griffe, ${F.short} en récepteur. Groupe A en mode <b>M</b>, puissance <b>${power}</b>.` + pb;
+  if (F.sys === 'fuji') return (F.id === 'efx500' ? `Un autre EF-X500 en maître (mode optique) sur la griffe` : `Commandeur radio Fujifilm EF-W1 (ou Nissin Air10s) sur la griffe`) + `, ${F.short} en récepteur. Groupe A en mode <b>M</b>, puissance <b>${power}</b>.` + pb;
+  if (F.sys === 'pana' || F.sys === 'om') return `${F.sys === 'om' ? 'Commandeur radio OM System (FC-WR) ou un FL-700WR' : 'Flash Panasonic FL580L / FL360L'} en maître sur la griffe (ou le flash intégré en commande optique, selon le boîtier), ${F.short} en récepteur. Groupe A en mode <b>M</b>, puissance <b>${power}</b>.` + pb;
   if (F.sys === 'nissin') return `Émetteur Nissin Air (Air10s, Air1…) sur la griffe, ${F.short} en récepteur. Groupe A en mode <b>M</b>, puissance <b>${power}</b>.` + pb;
   return `Déclencheur radio compatible (ou cellule optique) : ${F.short} en mode <b>M</b>, puissance <b>${power}</b>.` + pb;
 }
@@ -1221,13 +1232,13 @@ function drawFlashDiagram() {
 
 function renderFlash() {
   store.set('flash', fl);
-  $('fl-model').innerHTML = (fl.flashId ? '' : '<option value="">— Choisis ton flash —</option>') + FLASHES.map(f => `<option value="${f.id}">${esc(f.name)} · GN ${f.gn}${f.zRef ? ' (' + f.zRef + ' mm)' : ''}</option>`).join('') + '<option value="custom">Autre flash (nombre guide)…</option>';
+  $('fl-model').innerHTML = (fl.flashId ? '' : '<option value="">— Choisis ton flash —</option>') + FLASHES.map(f => `<option value="${f.id}">${esc(f.name)} · GN ${fr(f.gn)}${f.zRef ? ' (' + f.zRef + ' mm)' : ''}</option>`).join('') + '<option value="custom">Autre flash (nombre guide)…</option>';
   $('fl-model').value = fl.flashId || '';
   const F = flashById(fl.flashId);
   $('fl-custom-box').hidden = fl.flashId !== 'custom';
   $('fl-cgn').value = fl.cgn; $('fl-czref').value = String(fl.czref);
   $('fl-main').hidden = !F; $('fl-results').hidden = !F; $('fl-rescard').hidden = !F;
-  if (!F) { $('fl-zoom-box').hidden = true; $('fl-gn-info').textContent = 'Choisis ton flash pour obtenir les réglages.'; return; }
+  if (!F) { $('fl-zoom-box').hidden = true; $('fl-gn-info').textContent = BODY.noShoe ? 'Ton ' + CAM + ' n\'a pas de griffe pour un flash externe. Son petit flash intégré se règle en automatique ; si tu connais son nombre guide, choisis « Autre flash (nombre guide) » pour obtenir les réglages manuels.' : 'Choisis ton flash pour obtenir les réglages.'; return; }
   if (F.sys === 'builtin') { fl.mode = 'appareil'; fl.two = false; }
   document.querySelectorAll('#seg-flash button').forEach(b => { if (b.dataset.fm !== 'appareil') b.hidden = F.sys === 'builtin'; });
   $('fl-zoom-box').hidden = !F.zMax;
@@ -1370,7 +1381,7 @@ function renderFlash() {
     tips.unshift('Diffuseur silicone : il adoucit un peu les ombres, mais la source reste petite. Il est le plus efficace <b>près du sujet</b> (moins de 1,5 m) ; plus loin, la différence avec le flash nu devient faible.');
     if (fl.mode === 'appareil') tips.push('Avec le silicone sur l\'appareil, essaie aussi d\'orienter la tête à 45° vers le plafond : la lumière devient plus naturelle.');
   }
-  if (F.sys === 'builtin') tips.push('Le flash intégré est peu puissant (GN 6) : reste à moins de 2–3 m. Pour une lumière plus douce, tiens un petit carton blanc devant pour la renvoyer vers le plafond.');
+  if (F.sys === 'builtin') tips.push('Le flash intégré est peu puissant (GN ' + F.gn + ') : reste à moins de 2–3 m. Pour une lumière plus douce, tiens un petit carton blanc devant pour la renvoyer vers le plafond.');
   if (fl.mode === 'appareil' && F.zMax && fl.zoom === 'auto') tips.push('Zoom auto : la tête suit la focale de ton objectif.');
   tips.push('Plus pressé ? Mode <b>TTL</b>' + (F.id === 'it32' ? ' sur le X5S' : '') + ', puis corrige avec la correction d\'exposition du flash (−3 à +3 IL).');
   if (fl.amb <= 5 && fl.look === 'nat') tips.push('Lampes à incandescence : un gel orange (CTO) sur le flash et une balance des blancs « Tungstène » harmonisent les couleurs.');
@@ -1460,7 +1471,7 @@ function renderFlashNight(l, f, aps, F) {
     (r.slow ? `<br><span class="small">Pose lente (${r.sp[1]}) : le flash fige ton modèle, mais s'il bouge, une légère traînée apparaît. Demande-lui de rester immobile.</span>` : '');
   $('fl-steps').innerHTML = [
     `${CAM} en mode <b>M</b> : f/${fr(N)}, ${r.sp[1]}, ISO ${r.iso}. Coupe l'aperçu de l'exposition (${menuPath('lv')}) pour voir ton modèle à l'écran.`,
-    `Mise au point : <b>Eye AF</b>${BODY.eye === 'btn' ? ' (bouton attribué)' : ''} marche souvent avec l'éclairage de rue. Trop sombre ? Éclaire le visage avec une lampe le temps de la mise au point${fl.mode === 'deporte' && F.led ? ', ou la lampe pilote du ' + F.short : ''}.`,
+    `Mise au point : <b>${BODY.eye === 'ovf' ? 'collimateur AF sur l\'œil' : 'Eye AF'}</b>${BODY.eye === 'btn' ? ' (bouton attribué)' : ''} marche souvent avec l'éclairage de rue. Trop sombre ? Éclaire le visage avec une lampe le temps de la mise au point${fl.mode === 'deporte' && F.led ? ', ou la lampe pilote du ' + F.short : ''}.`,
     fl.mode === 'deporte' ? triggerText(F, r.power, null) : (F.id === 'it32' ? 'iT32 sur le X5S' : F.sys === 'builtin' ? 'Flash intégré en mode <b>Manuel</b>' : F.short + ' sur la griffe') + `, mode <b>M</b>, puissance <b>${r.power}</b>.`,
     'Photo test. <b>Modèle</b> trop sombre ou trop clair → change la <b>puissance</b> du flash. <b>Décor</b> trop sombre ou trop clair → change la <b>vitesse</b> (ou les ISO) : le flash n\'en dépend pas.'
   ].map(x => '<li>' + x + '</li>').join('');
@@ -1572,12 +1583,12 @@ function renderMeter() {
 function openMeter(target) {
   meterTarget = target;
   $('m-help').innerHTML = target === 'flashnight'
-    ? '<b>Flash éteint</b> : mets ton ' + CAM + ' en mode <b>P</b>, <b>A</b> ou <b>AUTO</b> (flash intégré rangé), vise le décor derrière ton modèle (lumières de la ville, ciel), appuie à mi-course et recopie les valeurs.'
+    ? '<b>Flash éteint</b> : mets ton ' + CAM + ' en mode <b>P</b>, <b>' + (BODY.brand === 'Canon' ? 'Av' : 'A') + '</b> ou <b>AUTO</b> (flash intégré rangé), vise le décor derrière ton modèle (lumières de la ville, ciel), appuie à mi-course et recopie les valeurs.'
     : target === 'flashout'
-    ? '<b>Flash éteint</b> : mets ton ' + CAM + ' en mode <b>P</b>, <b>A</b> ou <b>AUTO</b> (flash intégré rangé), vise le ciel ou l\'arrière-plan derrière ton sujet, appuie à mi-course et recopie les valeurs.'
+    ? '<b>Flash éteint</b> : mets ton ' + CAM + ' en mode <b>P</b>, <b>' + (BODY.brand === 'Canon' ? 'Av' : 'A') + '</b> ou <b>AUTO</b> (flash intégré rangé), vise le ciel ou l\'arrière-plan derrière ton sujet, appuie à mi-course et recopie les valeurs.'
     : target === 'flash'
-    ? '<b>Flash éteint</b> : mets ton ' + CAM + ' en mode <b>P</b>, <b>A</b> ou <b>AUTO</b> (flash intégré rangé), vise la pièce ou l\'arrière-plan, appuie à mi-course et recopie ce qu\'affiche l\'écran.'
-    : 'Mets ton ' + CAM + ' en mode <b>P</b>, <b>A</b> ou <b>AUTO</b> (flash intégré rangé), vise la scène (en P ou A, mesure <b>spot</b> sur le visage pour un portrait ; en AUTO, approche-toi pour que le visage remplisse le cadre), appuie à mi-course et recopie ce qu\'affiche l\'écran.';
+    ? '<b>Flash éteint</b> : mets ton ' + CAM + ' en mode <b>P</b>, <b>' + (BODY.brand === 'Canon' ? 'Av' : 'A') + '</b> ou <b>AUTO</b> (flash intégré rangé), vise la pièce ou l\'arrière-plan, appuie à mi-course et recopie ce qu\'affiche l\'écran.'
+    : 'Mets ton ' + CAM + ' en mode <b>P</b>, <b>' + (BODY.brand === 'Canon' ? 'Av' : 'A') + '</b> ou <b>AUTO</b> (flash intégré rangé), vise la scène (en P ou A, mesure <b>spot</b> sur le visage pour un portrait ; en AUTO, approche-toi pour que le visage remplisse le cadre), appuie à mi-course et recopie ce qu\'affiche l\'écran.';
   renderMeter();
   $('meter-sheet').hidden = false;
 }
