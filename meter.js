@@ -186,6 +186,7 @@ function renderMeterFlash() {
     note: 'Le flash est réglé pour ces valeurs : change-les dans l\'appareil comme indiqué.' });
 }
 new MutationObserver(renderMeterFlash).observe($('fl-results'), { childList: true, subtree: true, characterData: true });
+new MutationObserver(renderMeterFlash).observe($('fl-rescard'), { childList: true, subtree: true, characterData: true });
 renderMeterFlash();
 
 /* Le bandeau « résultat » suit le posemètre */

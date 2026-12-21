@@ -401,10 +401,38 @@ function drawMe() {
 }
 setInterval(() => { if ((document.querySelector('.tab.active') || {}).id === 'tab-map') drawMe(); }, 1500);
 // Entrer / quitter l'onglet
+// Sur la carte : choisir ce que place un toucher (point de vue ou sujet)
+let tapMode = 'p';
+document.head.insertAdjacentHTML('beforeend', `<style>
+#tap-mode{position:absolute;left:50%;top:10px;transform:translateX(-50%);z-index:800;display:flex;gap:4px;padding:4px;border-radius:14px;background:rgba(10,11,13,.86);border:1px solid #3a3d45;box-shadow:0 4px 14px rgba(0,0,0,.6)}
+#tap-mode button{margin:0;width:auto;padding:8px 9px;font-size:13px;border-radius:10px;background:transparent;border:0;box-shadow:none;color:#cfd3da;white-space:nowrap}
+#tap-mode button.on{background:#2d3038;color:#fff;font-weight:700}
+#tap-mode button[data-t=p].on{box-shadow:inset 0 -3px 0 #ff7a66}
+#tap-mode button[data-t=s].on{box-shadow:inset 0 -3px 0 #5fd38d}
+html.night #tap-mode{background:#000;border-color:#3a0000}html.night #tap-mode button{color:#a8241c}html.night #tap-mode button.on{background:#170000;color:#ff3b2f}
+</style>`);
+function setTapMode(m) {
+  tapMode = m;
+  document.querySelectorAll('#tap-mode button').forEach(b => b.classList.toggle('on', b.dataset.t === m));
+  $('map-subject').textContent = m === 's' ? '👆 Touche la carte pour placer le sujet' : (mp.s ? '🎯 Déplacer le sujet' : '🎯 Placer le sujet');
+}
+function addTapMode() {
+  if (!MAP || $('tap-mode')) return;
+  $('map').insertAdjacentHTML('beforeend', '<div id="tap-mode"><button data-t="p">🔴 Point de vue</button><button data-t="s">🟢 Sujet</button></div>');
+  L.DomEvent.disableClickPropagation($('tap-mode')); L.DomEvent.disableScrollPropagation($('tap-mode'));
+  $('tap-mode').addEventListener('click', e => { const b = e.target.closest('button'); if (b) setTapMode(b.dataset.t); });
+  // le toucher sur la carte place l'élément choisi (et reste dans ce mode)
+  MAP.on('preclick', () => { placingS = tapMode === 's'; });
+  MAP.on('click', () => setTimeout(() => setTapMode(tapMode), 0));
+  setTapMode(mp.s ? 'p' : 'p');
+}
+$('map-subject').replaceWith($('map-subject').cloneNode(true));
+$('map-subject').addEventListener('click', () => { setTapMode('s'); markDirty(); scrollTo({ top: 0, behavior: 'smooth' }); });
+
 function enterMap() {
   if (!gps && typeof requestLocation === 'function') requestLocation();
   if (!mp.p && gps) mp.p = { lat: gps.lat, lng: gps.lng };
-  openMap(); hookDirty(); drawSpots(); drawMe();
+  openMap(); hookDirty(); drawSpots(); drawMe(); addTapMode();
   setTimeout(() => { if (MAP) MAP.invalidateSize(); }, 120);
 }
 const _showTab2 = showTab;
@@ -439,7 +467,7 @@ $('map-use').addEventListener('click', () => {
 
 refreshCtx();
 /* ---------- Position exacte (Expo, Nuit) ---------- */
-$('tab-expo').insertAdjacentHTML('afterbegin', '<div class="card pos-card" style="padding:10px 14px"><div id="pos-expo" class="small"></div></div>');
+$('result').closest('.card').insertAdjacentHTML('afterend', '<div class="card pos-card" style="padding:10px 14px"><div id="pos-expo" class="small"></div></div>');
 $('tab-night').insertAdjacentHTML('afterbegin', '<div class="card pos-card" style="padding:10px 14px"><div id="pos-night" class="small"></div></div>');
 const coordTxt = (a, b) => `${fr(Math.abs(a).toFixed(5))}° ${a >= 0 ? 'N' : 'S'} · ${fr(Math.abs(b).toFixed(5))}° ${b >= 0 ? 'E' : 'O'}`;
 let posSig = '';

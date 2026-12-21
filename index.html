@@ -180,6 +180,18 @@ html.night #btn-night{background:#170000}
 <!-- ============ ONGLET EXPO ============ -->
 <section id="tab-expo" class="tab">
   <div class="card">
+    <h2>Réglage conseillé</h2>
+    <div class="result" id="result">—</div>
+    <p class="center small mut" id="result-sub"></p>
+    <div id="warns"></div>
+    <div id="expo-night" hidden></div>
+    <div class="dof" id="dof"></div>
+    <details class="more"><summary>💡 Conseils <span class="cam">a6400</span></summary><ul id="tips"></ul></details>
+    <details class="more"><summary>⇄ Combinaisons équivalentes <span class="mut" id="equiv-iso"></span></summary><table id="equiv"></table>
+    <p class="small mut">Mode <b>M</b> : règle ces valeurs directement. Mode <b>A</b> ou <b>S</b> : ton <span class="cam">a6400</span> mesure lui-même, ajuste surtout la <b>correction d'exposition</b> (molette, ±5 IL).</p></details>
+  </div>
+
+  <div class="card">
     <h2>Ma prise de vue</h2>
     <div class="seg" id="seg-expo"><button data-mode="portrait">Portrait</button><button data-mode="paysage">Paysage</button><button data-mode="mouvement">Mouvement</button><button data-mode="libre">Libre</button></div>
     <label>Objectif<select id="lens"></select></label>
@@ -218,21 +230,23 @@ html.night #btn-night{background:#170000}
     <select id="val"></select>
   </div>
 
-  <div class="card">
-    <h2>Réglage conseillé</h2>
-    <div class="result" id="result">—</div>
-    <p class="center small mut" id="result-sub"></p>
-    <div id="warns"></div>
-    <div id="expo-night" hidden></div>
-    <div class="dof" id="dof"></div>
-    <details class="more"><summary>💡 Conseils <span class="cam">a6400</span></summary><ul id="tips"></ul></details>
-    <details class="more"><summary>⇄ Combinaisons équivalentes <span class="mut" id="equiv-iso"></span></summary><table id="equiv"></table>
-    <p class="small mut">Mode <b>M</b> : règle ces valeurs directement. Mode <b>A</b> ou <b>S</b> : ton <span class="cam">a6400</span> mesure lui-même, ajuste surtout la <b>correction d'exposition</b> (molette, ±5 IL).</p></details>
-  </div>
 </section>
 
 <!-- ============ ONGLET FLASH ============ -->
 <section id="tab-flash" class="tab">
+  <div class="card" id="fl-rescard">
+    <h2>Réglage conseillé</h2>
+    <div class="center small mut" id="fl-power-lab">Puissance du flash (mode M)</div>
+    <div class="result" id="fl-power">—</div>
+    <div class="center small mut" style="margin-top:8px"><span class="cam">a6400</span> (mode M)</div>
+    <div class="result" style="font-size:22px" id="fl-cam">—</div>
+    <div id="fl-warns"></div>
+    <div class="dof" id="fl-info"></div>
+    <details class="more"><summary>📋 Étapes</summary><ol id="fl-steps" style="margin:0;padding-left:20px"></ol></details>
+    <details class="more"><summary>💡 Conseils</summary><ul id="fl-tips"></ul>
+    <p class="small mut"><span id="fl-gn-foot"></span> Les pertes des modificateurs et du rebond sont des estimations : la photo test fait foi.</p></details>
+  </div>
+
   <div class="card">
     <h2>Mon flash</h2>
     <select id="fl-model"></select>
@@ -304,18 +318,6 @@ html.night #btn-night{background:#170000}
     </div>
   </div>
 
-  <div class="card">
-    <h2>Réglage conseillé</h2>
-    <div class="center small mut" id="fl-power-lab">Puissance du flash (mode M)</div>
-    <div class="result" id="fl-power">—</div>
-    <div class="center small mut" style="margin-top:8px"><span class="cam">a6400</span> (mode M)</div>
-    <div class="result" style="font-size:22px" id="fl-cam">—</div>
-    <div id="fl-warns"></div>
-    <div class="dof" id="fl-info"></div>
-    <details class="more"><summary>📋 Étapes</summary><ol id="fl-steps" style="margin:0;padding-left:20px"></ol></details>
-    <details class="more"><summary>💡 Conseils</summary><ul id="fl-tips"></ul>
-    <p class="small mut"><span id="fl-gn-foot"></span> Les pertes des modificateurs et du rebond sont des estimations : la photo test fait foi.</p></details>
-  </div>
   </div>
 </section>
 
@@ -1224,7 +1226,7 @@ function renderFlash() {
   const F = flashById(fl.flashId);
   $('fl-custom-box').hidden = fl.flashId !== 'custom';
   $('fl-cgn').value = fl.cgn; $('fl-czref').value = String(fl.czref);
-  $('fl-main').hidden = !F; $('fl-results').hidden = !F;
+  $('fl-main').hidden = !F; $('fl-results').hidden = !F; $('fl-rescard').hidden = !F;
   if (!F) { $('fl-zoom-box').hidden = true; $('fl-gn-info').textContent = 'Choisis ton flash pour obtenir les réglages.'; return; }
   if (F.sys === 'builtin') { fl.mode = 'appareil'; fl.two = false; }
   document.querySelectorAll('#seg-flash button').forEach(b => { if (b.dataset.fm !== 'appareil') b.hidden = F.sys === 'builtin'; });
