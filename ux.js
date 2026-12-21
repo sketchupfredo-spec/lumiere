@@ -113,7 +113,7 @@ function refreshCtx() {
 $('ctx-loc').addEventListener('click', () => {
   if (activeSpot) return pop(`Les calculs utilisent <b>${esc(activeSpot.name)}</b>, pas ta position.`, 'Revenir à ma position', () => useSpot(null));
   if (lat == null) { showTab('sun'); return; }
-  pop('Les calculs (soleil, météo, nuit) utilisent ta position GPS. Pour un autre lieu : choisis un spot, ou un point sur la <b>Carte</b> puis « Utiliser partout ».', 'Ouvrir la carte', () => openMap());
+  pop('Les calculs (soleil, météo, nuit) utilisent ta position GPS. Pour un autre lieu : choisis un spot, ou un point sur la <b>Carte</b> puis « Préparer ma sortie ».', 'Ouvrir la carte', () => openMap());
 });
 $('ctx-time').addEventListener('click', () => {
   if (when) return pop('Les calculs sont faits pour ce moment-là, pas pour maintenant.', 'Revenir à maintenant', () => { $('btn-now').click(); refreshCtx(); });
@@ -477,13 +477,13 @@ renderSpots = function () {
 renderSpots();
 // L'ancien « Utiliser » de la carte ne referme plus rien
 $('map-use').replaceWith($('map-use').cloneNode(true));
-$('map-use').textContent = '📍 Utiliser partout';
+$('map-use').textContent = '📍 Préparer ma sortie';
 $('map-use').addEventListener('click', () => {
   if (!mp.p) return;
   const prev = activeSpot;
-  useSpot({ name: mp.spotName || 'Point choisi sur la carte', lat: mp.p.lat, lng: mp.p.lng });
+  useSpot({ name: mp.spotName || 'Sortie préparée', lat: mp.p.lat, lng: mp.p.lng });
   showTab('map');
-  pop('Soleil, météo et nuit utilisent maintenant <b>le point de la carte</b>.', 'Annuler', () => useSpot(prev || null));
+  pop('Sortie préparée : soleil, expo, météo et nuit sont calculés pour <b>le point de la carte</b>.', 'Annuler', () => useSpot(prev || null));
 });
 
 refreshCtx();

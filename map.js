@@ -591,7 +591,7 @@ $('map-save').addEventListener('click', () => { if (mp.p) addSpot(mp.p.lat, mp.p
 $('map-use').addEventListener('click', () => {
   if (!mp.p) return;
   $('map-sheet').hidden = true; saveMap();
-  useSpot({ name: 'Point choisi sur la carte', lat: mp.p.lat, lng: mp.p.lng });
+  useSpot({ name: 'Sortie préparée', lat: mp.p.lat, lng: mp.p.lng });
 });
 // Recherche : coordonnées tapées, sinon Photon (komoot), sinon Nominatim ; liste de résultats à choisir
 async function geoSearch(q) {
