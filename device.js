@@ -9,15 +9,17 @@
 html,body{height:100%;overflow:hidden}
 body{padding:0!important;background:#000!important}
 #dev{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;padding:env(safe-area-inset-top) 6px env(safe-area-inset-bottom);background:radial-gradient(90% 50% at 50% 0%,#1b1c20,#000 70%)}
-#dev-dome{flex:none;height:62px;width:100%;display:flex;justify-content:center;align-items:flex-end;position:relative;z-index:2;margin-bottom:-18px}
-#dev-dome .collar{width:96px;height:96px;border-radius:50%;background:radial-gradient(circle at 50% 40%,#3a3c42,#141518 62%,#0a0a0b);box-shadow:0 4px 10px rgba(0,0,0,.8),inset 0 1px 0 rgba(255,255,255,.12);display:flex;align-items:center;justify-content:center;transform:translateY(34px);cursor:pointer}
-#dev-dome .ball{width:70px;height:70px;border-radius:50%;background:radial-gradient(circle at 40% 32%,#fff 0%,#f4f5f7 35%,#d9dbe0 70%,#b9bcc3 100%);box-shadow:inset 0 -4px 10px rgba(0,0,0,.18),0 0 0 3px #0b0b0c}
+#dev-dome{flex:none;height:64px;width:100%;display:flex;justify-content:center;align-items:flex-end;position:relative;z-index:2;margin-bottom:-18px}
+#dev-dome .collar{position:relative;width:104px;height:104px;border-radius:50%;background:radial-gradient(circle at 50% 30%,#4a4c52 0%,#1b1c20 55%,#060607 100%);box-shadow:0 5px 12px rgba(0,0,0,.85),inset 0 2px 1px rgba(255,255,255,.18),inset 0 -3px 6px rgba(0,0,0,.8);display:flex;align-items:center;justify-content:center;transform:translateY(34px);cursor:pointer}
+#dev-dome .collar::before{content:'';position:absolute;inset:6px;border-radius:50%;background:repeating-conic-gradient(#2c2e33 0 4deg,#141518 4deg 8deg);box-shadow:inset 0 0 0 1px #000}
+#dev-dome .ball{position:relative;z-index:1;width:76px;height:76px;border-radius:50%;background:radial-gradient(ellipse 22% 14% at 38% 24%,#fff 0 40%,rgba(255,255,255,0) 100%),radial-gradient(ellipse 40% 18% at 50% 86%,rgba(255,250,240,.75) 0 30%,rgba(255,255,255,0) 100%),radial-gradient(circle at 44% 36%,#fff 0%,#fbfaf7 22%,#ecebe6 48%,#d3d1cb 72%,#a8a6a0 92%,#8c8a85 100%);box-shadow:inset 0 -8px 12px rgba(70,66,60,.45),inset 3px 4px 8px rgba(255,255,255,.95),0 0 0 2px #0b0b0c,0 6px 10px rgba(0,0,0,.75)}
+#dev-dome .ball::after{content:'';position:absolute;inset:0;border-radius:50%;opacity:.05;mix-blend-mode:multiply;background:radial-gradient(circle,rgba(0,0,0,.5) 0 .6px,transparent .8px) 0 0/3px 3px,radial-gradient(circle,rgba(0,0,0,.35) 0 .5px,transparent .8px) 1.5px 1.5px/3px 3px}
 #dev-dome .ball{transition:background .15s,box-shadow .15s}
-#dev-dome .collar.press .ball{background:radial-gradient(circle at 40% 32%,#ffe2bd 0%,#ffc27a 30%,#ff9f2e 65%,#c46d0f 100%);box-shadow:inset 0 -4px 10px rgba(0,0,0,.25),0 0 0 3px #0b0b0c,0 0 18px rgba(255,159,46,.55)}
+#dev-dome .collar.press .ball{background:radial-gradient(ellipse 22% 14% at 38% 24%,#fff 0 40%,rgba(255,255,255,0) 100%),radial-gradient(circle at 44% 36%,#fff3e0 0%,#ffd8a6 35%,#ffb15a 70%,#e0811c 100%);box-shadow:inset 0 -8px 12px rgba(120,60,0,.35),0 0 0 2px #0b0b0c,0 0 20px rgba(255,159,46,.75)}
 #dev-body{flex:1;min-height:0;width:100%;max-width:470px;display:flex;flex-direction:column;align-items:stretch;position:relative;border-radius:38px 38px 46px 46px;background:linear-gradient(165deg,#2a2b30 0%,#121316 22%,#060607 60%,#121316 100%);box-shadow:inset 0 1px 0 rgba(255,255,255,.14),inset 0 0 0 1px rgba(255,255,255,.05),0 10px 30px rgba(0,0,0,.8);padding:44px 26px 8px 12px}
 #dev-body::before,#dev-body::after{content:'';position:absolute;top:22%;width:5px;height:60px;border-radius:3px;background:linear-gradient(#2c2e33,#0d0e10);box-shadow:inset 0 1px 0 rgba(255,255,255,.1)}
 #dev-body::before{left:-4px}#dev-body::after{right:-4px;top:30%}
-#dev-brand{flex:none;text-align:center;font-weight:800;line-height:1.35;padding-top:3px;letter-spacing:5px;font-size:15px;margin:0 0 8px;background:linear-gradient(180deg,#f4f5f7,#a9adb5 55%,#e6e8eb);-webkit-background-clip:text;background-clip:text;color:transparent}
+#dev-brand{flex:none;text-align:center;font-weight:800;line-height:1.35;padding-top:10px;letter-spacing:5px;font-size:15px;margin:0 0 8px;background:linear-gradient(180deg,#f4f5f7,#a9adb5 55%,#e6e8eb);-webkit-background-clip:text;background-clip:text;color:transparent}
 #dev-screen{flex:1;min-height:0;overflow-y:auto;overflow-x:hidden;-webkit-overflow-scrolling:touch;border-radius:14px;background:#060607;border:6px solid #0b0c0e;outline:1px solid #2c2e34;box-shadow:inset 0 0 18px rgba(0,0,0,.9);position:relative}
 #dev-screen #topbar{padding-top:0;border-radius:8px 8px 0 0}
 #dev-screen #topbar header{display:none}
@@ -44,6 +46,7 @@ html.night #dev{background:#000}
 html.night #dev-dome .ball{background:radial-gradient(circle at 40% 32%,#5a0f0a,#2a0402 70%,#150100);box-shadow:0 0 0 3px #000}
 html.night #dev-dome .collar.press .ball{background:radial-gradient(circle at 40% 32%,#ff6a5c,#ff3b2f 55%,#8a1a12);box-shadow:0 0 0 3px #000,0 0 14px rgba(255,59,47,.5)}
 html.night #dev-dome .collar,html.night #dev-menu{background:#0a0000;box-shadow:none;border-color:#3a0000;color:#ff3b2f}
+html.night #dev-dome .collar::before{background:repeating-conic-gradient(#1a0000 0 4deg,#0a0000 4deg 8deg)}
 html.night #dev-body{background:#050000;box-shadow:inset 0 0 0 1px #2a0000}
 html.night #dev-body::before,html.night #dev-body::after{background:#120000;box-shadow:none}
 html.night #dev-brand{background:none;color:#ff3b2f}
@@ -51,6 +54,29 @@ html.night #dev-screen{border-color:#000;outline-color:#2a0000}
 html.night #dev-keys button{background:#120000;border-color:#3a0000;color:#ff3b2f;box-shadow:none}
 html.night #dev-model{color:#7a1a14}
 html.night #dev-menu-pop{background:#0a0000;border-color:#3a0000}
+
+/* Boîtier en plastique gris, grosse boule, éclairage blanc chaud au toucher (mode Nuit : noir et rouge) */
+#dev-dome{height:72px;margin-bottom:-20px}
+#dev-dome .collar{width:118px;height:118px;transform:translateY(38px)}
+#dev-dome .collar::before{inset:7px}
+#dev-dome .ball{width:88px;height:88px}
+#dev-brand{padding-top:16px}
+html:not(.night) #dev{background:radial-gradient(90% 50% at 50% 0%,#2a2b2f,#111214 75%)!important}
+html:not(.night) #dev-dome{height:72px!important;margin-bottom:-20px!important}
+html:not(.night) #dev-dome .collar{width:118px!important;height:118px!important;transform:translateY(38px)!important; background:radial-gradient(circle at 50% 28%,#7a7d83 0%,#505358 50%,#33353a 100%)!important; box-shadow:0 5px 12px rgba(0,0,0,.6),inset 0 2px 1px rgba(255,255,255,.35),inset 0 -3px 6px rgba(0,0,0,.45)!important}
+html:not(.night) #dev-dome .collar::before{inset:7px!important;background:repeating-conic-gradient(#484b50 0 4deg,#303236 4deg 8deg)!important;box-shadow:inset 0 0 0 1px #2a2b2f!important}
+html:not(.night) #dev-dome .ball{width:88px!important;height:88px!important;box-shadow:inset 0 -9px 14px rgba(70,66,60,.45),inset 3px 4px 9px rgba(255,255,255,.95),0 0 0 2px #2a2b2f,0 6px 10px rgba(0,0,0,.55)!important}
+html:not(.night) #dev-brand{padding-top:16px!important;background:none!important;-webkit-text-fill-color:#1e1f22!important;color:#1e1f22!important;text-shadow:0 1px 0 rgba(255,255,255,.25)}
+html:not(.night) #dev-body{background: radial-gradient(circle,rgba(0,0,0,.06) 0 .7px,transparent 1px) 0 0/4px 4px, linear-gradient(165deg,#86898f 0%,#6f7278 25%,#5b5e64 60%,#686b71 100%)!important; box-shadow:inset 0 2px 1px rgba(255,255,255,.45),inset 0 -3px 6px rgba(0,0,0,.25),inset 2px 0 2px rgba(255,255,255,.2),0 10px 30px rgba(0,0,0,.7)!important}
+html:not(.night) #dev-body::before,html:not(.night) #dev-body::after{background:linear-gradient(#64676d,#45474c)!important}
+html:not(.night) #dev-screen{border-color:#3a3c41!important;outline-color:#5d6066!important;box-shadow:inset 0 0 18px rgba(0,0,0,.9),0 1px 0 rgba(255,255,255,.35)!important}
+html:not(.night) #dev-keys button{color:#1f2023!important;background:linear-gradient(#a9acb1,#85888e)!important;border:1px solid #6e7177!important;box-shadow:inset 0 1px 0 rgba(255,255,255,.7),0 2px 3px rgba(0,0,0,.4)!important}
+html:not(.night) #dev-menu{color:#1f2023!important;background:radial-gradient(circle at 50% 35%,#b7babf,#83868c 75%)!important;border:2px solid #6e7177!important;box-shadow:0 0 0 4px #4b4e53,inset 0 1px 0 rgba(255,255,255,.7),0 3px 6px rgba(0,0,0,.45)!important}
+html:not(.night) #dev-model{color:#232427!important}
+html:not(.night) #dev-scroll::before{background:linear-gradient(90deg,#4d5056,#6f737b 50%,#4d5056)!important}
+html:not(.night) #dev-dome .collar.press .ball{background:radial-gradient(ellipse 22% 14% at 38% 24%,#fff 0 40%,rgba(255,255,255,0) 100%),radial-gradient(circle at 44% 36%,#ffffff 0%,#fffef6 35%,#fff6d8 65%,#f3e3b0 100%)!important; box-shadow:inset 0 -6px 10px rgba(200,170,90,.25),0 0 0 2px #2a2b2f,0 0 14px 4px rgba(255,246,200,.85),0 0 30px 10px rgba(255,236,160,.45)!important}
+html:not(.night) #dev-scroll.drag #dev-thumb{background:repeating-linear-gradient(0deg,rgba(255,255,255,0) 0 2px,rgba(255,255,255,.4) 2px 3px),linear-gradient(90deg,#f1e7c6,#ffffff 45%,#fffbea 60%,#efe2b8)!important; border-color:#fff8dc!important;box-shadow:0 0 0 1px #000,0 0 10px 3px rgba(255,246,200,.85),0 0 22px 6px rgba(255,236,160,.4)!important}
+
 </style>`);
 
   // Construire le boîtier et y ranger l'app (les fenêtres plein écran restent dehors)
@@ -140,7 +166,7 @@ html.night #dev-menu-pop{background:#0a0000;border-color:#3a0000}
       <button data-go="log">📓 Carnet</button>
       <button data-go="help">📘 Aide-mémoire Sony</button>
       <button data-go="gear">🔧 Mon matériel et langue</button>
-      <p class="small mut" style="text-align:center;margin:6px 0 2px">Version 54</p></div>`);
+      <p class="small mut" style="text-align:center;margin:6px 0 2px">Version 56</p></div>`);
     $('dev-menu-pop').addEventListener('click', ev => {
       const b = ev.target.closest('[data-go]'); if (!b) return;
       $('dev-menu-pop').remove();
