@@ -30,7 +30,9 @@ details.more[open] summary::after{transform:rotate(90deg)}
 .tiles{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:12px}
 .tiles button{margin:0;min-height:64px;text-align:left;padding:10px 12px;border-radius:14px;background:var(--card);border:1px solid var(--line);font-weight:700;line-height:1.25}
 .tiles button span{display:block;font-weight:400;font-size:12px;color:var(--mut);margin-top:2px}
-#ctxbar{display:flex;gap:6px;flex-wrap:wrap;margin:6px 12px 0}
+#ctxbar{display:flex;gap:6px;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;-webkit-overflow-scrolling:touch;margin:6px 0 0;padding:0 12px}
+#ctxbar::-webkit-scrollbar{display:none}
+#ctxbar>*{flex:none;white-space:nowrap}
 #ctxbar button{width:auto;margin:0;padding:6px 10px;min-height:34px;font-size:12.5px;border-radius:16px;background:#1a1c22;border:1px solid var(--line);color:var(--txt);max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 #ctxbar button.warnc{border-color:#7a5a20;color:var(--acc)}
 .gl{border-bottom:1px dotted currentColor;cursor:help}

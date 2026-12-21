@@ -52,6 +52,21 @@ select,input[type=number],input[type=text],input[type=search],input[type=date],i
 .meter .note{font-size:12px;color:#9aa0ad;text-align:center;margin-top:4px;min-height:16px}
 .meter .note button{width:auto;display:inline;margin:0 0 0 6px;padding:2px 8px;font-size:12px;border-radius:8px}
 .meter .pw{font-size:15px;color:#fff}.meter .pw b{color:var(--acc);font-size:20px;font-weight:600}
+/* Posemètre compact dans le boîtier : tout le réglage conseillé tient à l'écran */
+#dev-screen .meter{padding:8px;margin:2px 0 4px}
+#dev-screen .meter .tile{height:74px}
+#dev-screen .meter .tile .v{font-size:26px;line-height:1}
+#dev-screen .meter .tile .k{font-size:11px;top:3px}
+#dev-screen .meter .tile button{height:18px;line-height:14px;font-size:13px}
+#dev-screen .meter .info{margin:6px 2px 0}
+#dev-screen .meter .fbig{min-height:60px;margin:2px 0 0}
+#dev-screen .meter .fbig .F{font-size:18px;margin-top:6px}
+#dev-screen .meter .fbig .n{font-size:58px}
+#dev-screen .meter .fbig .d{font-size:27px}
+#dev-screen .meter .fbig .ou{font-size:32px}
+#dev-screen .meter svg.scale{height:36px;margin-top:0}
+#dev-screen .meter .note{font-size:11px;margin-top:2px;line-height:1.3}
+#dev-screen .card:has(#meter-expo) h2,#dev-screen #fl-rescard h2{margin-bottom:6px}
 #ar .bot{padding-bottom:calc(env(safe-area-inset-bottom) + 54px)!important}
 /* Mode nuit */
 html.night{--key1:#140000;--key2:#0a0000;--lcd1:#080000;--lcd2:#030000}

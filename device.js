@@ -117,6 +117,15 @@ html:not(.night) #dev-scroll::before{background:linear-gradient(90deg,#4d5056,#6
 html:not(.night) #dev-dome .collar.press .ball{background:radial-gradient(ellipse 22% 14% at 38% 24%,#fff 0 40%,rgba(255,255,255,0) 100%),radial-gradient(circle at 44% 36%,#ffffff 0%,#fffef6 35%,#fff6d8 65%,#f3e3b0 100%)!important; box-shadow:inset 0 -6px 10px rgba(200,170,90,.25),0 0 0 2px #2a2b2f,0 0 14px 4px rgba(255,246,200,.85),0 0 30px 10px rgba(255,236,160,.45)!important}
 html:not(.night) #dev-scroll.drag #dev-thumb{background:repeating-linear-gradient(0deg,rgba(255,255,255,0) 0 2px,rgba(255,255,255,.4) 2px 3px),linear-gradient(90deg,#f1e7c6,#ffffff 45%,#fffbea 60%,#efe2b8)!important; border-color:#fff8dc!important;box-shadow:0 0 0 1px #000,0 0 10px 3px rgba(255,246,200,.85),0 0 22px 6px rgba(255,236,160,.4)!important}
 
+/* Tête de mesure plus compacte (plus de place pour l'écran) */
+html:not(.zz) body #dev-dome{height:110px!important;margin-bottom:-6px!important}
+html:not(.zz) body #dev-dome .collar{width:96px!important;height:96px!important}
+html:not(.zz) body #dev-dome .collar::before{inset:8px!important}
+html:not(.zz) body #dev-dome .ball{width:74px!important;height:74px!important}
+html:not(.zz) body #dev-dome::after{width:66px!important;height:20px!important}
+html:not(.zz) body #dev-body{padding-top:10px!important;padding-bottom:6px!important}
+html:not(.zz) body #dev-brand{margin-bottom:6px!important;font-size:15px!important}
+html:not(.zz) body #dev-keys button{height:42px!important}
 </style>`);
 
   // Construire le boîtier et y ranger l'app (les fenêtres plein écran restent dehors)
@@ -206,7 +215,7 @@ html:not(.night) #dev-scroll.drag #dev-thumb{background:repeating-linear-gradien
       <button data-go="log">📓 Carnet</button>
       <button data-go="help">📘 Aide-mémoire Sony</button>
       <button data-go="gear">🔧 Mon matériel et langue</button>
-      <p class="small mut" style="text-align:center;margin:6px 0 2px">Version 65</p></div>`);
+      <p class="small mut" style="text-align:center;margin:6px 0 2px">Version 67</p></div>`);
     $('dev-menu-pop').addEventListener('click', ev => {
       const b = ev.target.closest('[data-go]'); if (!b) return;
       $('dev-menu-pop').remove();
