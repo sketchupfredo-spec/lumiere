@@ -11,7 +11,7 @@ function setNight(on) {
   $('btn-night').setAttribute('aria-label', on ? 'Quitter le mode nuit' : 'Mode nuit (écran rouge)');
 }
 $('btn-night').addEventListener('click', () => setNight(!document.documentElement.classList.contains('night')));
-setNight(store.get('night', false));
+setNight(false); // le mode nuit s'allume tout seul dans l'onglet Nuit
 
 /* ================= INTERFACE ================= */
 const TA = 'style="font:inherit;font-size:16px;color:var(--txt);background:#11131a;border:1px solid var(--line);border-radius:10px;padding:10px;width:100%;margin-top:6px"';
@@ -310,7 +310,7 @@ $('mo-h').addEventListener('input', e => { mo.h = parseFloat(String(e.target.val
   const set = document.createElement('div'); set.id = 'pane-set';
   while (body.firstChild) set.appendChild(body.firstChild);
   body.insertAdjacentHTML('afterbegin', `<div class="seg" id="astro-seg" style="margin-bottom:12px"><button data-p="set">Réglages</button><button data-p="cal">Calendrier</button><button data-p="trails">Filé</button><button data-p="moon">Lune</button></div>
-    <button id="btn-night2" style="margin:0 0 12px">🌙 Mode nuit (écran rouge)</button>`);
+    <button id="btn-night2" hidden style="margin:0 0 12px">🌙 Mode nuit (écran rouge)</button>`);
   body.appendChild(set);
   [['tool-sky', 'cal'], ['tool-trails', 'trails'], ['tool-moon', 'moon']].forEach(([id, p]) => {
     const d = $(id), tb = d.querySelector('.tool-body');
@@ -332,7 +332,7 @@ document.querySelectorAll('#astro-seg button').forEach(b => b.addEventListener('
 $('btn-night2').addEventListener('click', () => setNight(!document.documentElement.classList.contains('night')));
 const _setNightBase = setNight;
 setNight = function (on) { _setNightBase(on); $('btn-night2').textContent = on ? '☀︎ Quitter le mode nuit' : '🌙 Mode nuit (écran rouge)'; };
-setNight(store.get('night', false));
+setNight(false); // le mode nuit s'allume tout seul dans l'onglet Nuit
 $('tool-astro').addEventListener('toggle', e => { if (e.target.open) showAstroPane(store.get('astroPane', 'set')); });
 showAstroPane(store.get('astroPane', 'set'));
 renderAstro();

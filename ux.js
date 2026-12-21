@@ -54,6 +54,7 @@ showTab = function (name) {
   _showTab(name);
   if (name === 'level') document.querySelector('nav button[data-tab=tools]').classList.add('on');
   if (name === 'night') showAstroPane(store.get('astroPane', 'set'));
+  setNight(name === 'night'); // écran rouge automatique dans l'onglet Nuit
   closePop(); refreshCtx(); refreshStick();
 };
 $('btn-gear').addEventListener('click', () => showTab('gear'));

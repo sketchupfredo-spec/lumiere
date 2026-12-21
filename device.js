@@ -4,7 +4,6 @@
    (onglets + contenu qui défile), touches de fonction et bouton MENU en bas.
    Désactivable dans Matériel (« Habillage posemètre »). */
 (function () {
-  if (!store.get('skin', true)) return;
 
   document.head.insertAdjacentHTML('beforeend', `<style>
 html,body{height:100%;overflow:hidden}
@@ -50,7 +49,7 @@ html.night #dev-menu-pop{background:#0a0000;border-color:#3a0000}
     <div id="dev-body">
       <div id="dev-brand">LUMIÈRE</div>
       <div id="dev-screen"></div>
-      <div id="dev-keys"><button id="dk-night" aria-label="Mode nuit">🌙 NUIT</button><button id="dk-now" aria-label="Maintenant et position">⟳</button><button id="dk-gear" aria-label="Mon matériel">🔧</button></div>
+      <div id="dev-keys"><button id="dk-ar" aria-label="Réalité augmentée">🔭 RA</button><button id="dk-now" aria-label="Maintenant et position">⟳</button><button id="dk-gear" aria-label="Mon matériel">🔧</button></div>
       <div id="dev-low"><button id="dev-menu">MENU</button><div id="dev-model"></div></div>
     </div>`;
   const screenEl = dev.querySelector('#dev-screen');
@@ -78,10 +77,7 @@ html.night #dev-menu-pop{background:#0a0000;border-color:#3a0000}
   // Dôme : comme sur un posemètre, on mesure la lumière (avec le Sony)
   dev.querySelector('.collar').addEventListener('click', () => { showTab('expo'); openMeter('expo'); });
   // Touches de fonction
-  const nightOn = () => document.documentElement.classList.contains('night');
-  const syncKeys = () => $('dk-night').classList.toggle('on', nightOn());
-  $('dk-night').addEventListener('click', () => { $('btn-night').click(); setTimeout(syncKeys, 50); });
-  syncKeys(); new MutationObserver(syncKeys).observe(document.documentElement, { attributes: true, attributeFilter: ['class'] });
+  $('dk-ar').addEventListener('click', () => openAR({ time: when || null }));
   $('dk-now').addEventListener('click', () => {
     if (when) $('btn-now').click();
     if (typeof requestLocation === 'function') requestLocation();
@@ -113,9 +109,3 @@ html.night #dev-menu-pop{background:#0a0000;border-color:#3a0000}
   document.addEventListener('click', e => { const p = $('dev-menu-pop'); if (p && !e.target.closest('#dev-menu-pop')) p.remove(); });
 })();
 
-// Réglage : boîtier posemètre ou affichage plein écran
-$('tab-gear').insertAdjacentHTML('beforeend', `<div class="card"><h2>Affichage</h2>
-  <label class="check"><input type="checkbox" id="skin-on">Habillage posemètre (dôme, boîtier, touches)</label>
-  <p class="small mut" style="margin:6px 0 0">Décoché, l'app occupe tout l'écran.</p></div>`);
-$('skin-on').checked = store.get('skin', true);
-$('skin-on').addEventListener('change', e => { store.set('skin', e.target.checked); location.reload(); });

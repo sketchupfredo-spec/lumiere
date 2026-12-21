@@ -14,7 +14,7 @@
 <link rel="icon" href="icon-192.png">
 <link rel="manifest" href="manifest.json">
 <link rel="stylesheet" href="leaflet/leaflet.css">
-<script>try { if (localStorage.getItem('lumiere.night') === 'true') document.documentElement.classList.add('night'); } catch (e) {}</script>
+
 <title>Lumière – assistant photo</title>
 <style>
 :root{--bg:#0e0f12;--card:#181a20;--line:#2a2d36;--txt:#eef0f4;--mut:#9aa0ad;--acc:#ffb547;--ok:#5fd38d;--warn:#ff7a66}
@@ -312,8 +312,7 @@ html.night #btn-night{background:#170000}
     <div class="result" style="font-size:22px" id="fl-cam">—</div>
     <div id="fl-warns"></div>
     <div class="dof" id="fl-info"></div>
-    <h3>Étapes</h3>
-    <ol id="fl-steps" style="margin:0;padding-left:20px"></ol>
+    <details class="more"><summary>📋 Étapes</summary><ol id="fl-steps" style="margin:0;padding-left:20px"></ol></details>
     <details class="more"><summary>💡 Conseils</summary><ul id="fl-tips"></ul>
     <p class="small mut"><span id="fl-gn-foot"></span> Les pertes des modificateurs et du rebond sont des estimations : la photo test fait foi.</p></details>
   </div>
@@ -480,7 +479,7 @@ html.night #btn-night{background:#170000}
       <label>ISO<select id="m-iso"></select></label>
       <label>Correction / M.M.<select id="m-comp"></select></label>
     </div>
-    <p class="small mut" style="margin:6px 0 0">Correction : la valeur réglée en mode A. En mode M, recopie l'indicateur M.M. affiché (ex. +0,7). Sinon laisse 0.</p>
+    <p class="small mut" style="margin:6px 0 0">Correction : en P ou A, recopie la correction d'exposition réglée (sinon 0) ; en AUTO, laisse 0. En M, recopie l'indicateur M.M. affiché (ex. +0,7).</p>
     <div class="row" style="margin-top:8px"><span>Lumière mesurée</span><b id="m-ev">—</b></div>
     <p class="small mut" id="m-desc" style="margin:4px 0 0"></p>
     <div class="btns"><button id="m-cancel">Annuler</button><button class="primary" id="m-ok">Utiliser cette mesure</button></div>
@@ -1571,12 +1570,12 @@ function renderMeter() {
 function openMeter(target) {
   meterTarget = target;
   $('m-help').innerHTML = target === 'flashnight'
-    ? '<b>Flash éteint</b> : mode <b>A</b>, vise le décor derrière ton modèle (lumières de la ville, ciel), appuie à mi-course et recopie les valeurs.'
+    ? '<b>Flash éteint</b> : mets ton ' + CAM + ' en mode <b>P</b>, <b>A</b> ou <b>AUTO</b> (flash intégré rangé), vise le décor derrière ton modèle (lumières de la ville, ciel), appuie à mi-course et recopie les valeurs.'
     : target === 'flashout'
-    ? '<b>Flash éteint</b> : mode <b>A</b>, vise le ciel ou l\'arrière-plan derrière ton sujet, appuie à mi-course et recopie les valeurs.'
+    ? '<b>Flash éteint</b> : mets ton ' + CAM + ' en mode <b>P</b>, <b>A</b> ou <b>AUTO</b> (flash intégré rangé), vise le ciel ou l\'arrière-plan derrière ton sujet, appuie à mi-course et recopie les valeurs.'
     : target === 'flash'
-    ? '<b>Flash éteint</b> : mets ton ' + CAM + ' en mode <b>A</b>, vise la pièce ou l\'arrière-plan, appuie à mi-course et recopie ce qu\'affiche l\'écran.'
-    : 'Mets ton ' + CAM + ' en mode <b>A</b>, vise la scène (mesure multizone, ou <b>spot</b> sur le visage pour un portrait), appuie à mi-course et recopie ce qu\'affiche l\'écran.';
+    ? '<b>Flash éteint</b> : mets ton ' + CAM + ' en mode <b>P</b>, <b>A</b> ou <b>AUTO</b> (flash intégré rangé), vise la pièce ou l\'arrière-plan, appuie à mi-course et recopie ce qu\'affiche l\'écran.'
+    : 'Mets ton ' + CAM + ' en mode <b>P</b>, <b>A</b> ou <b>AUTO</b> (flash intégré rangé), vise la scène (en P ou A, mesure <b>spot</b> sur le visage pour un portrait ; en AUTO, approche-toi pour que le visage remplisse le cadre), appuie à mi-course et recopie ce qu\'affiche l\'écran.';
   renderMeter();
   $('meter-sheet').hidden = false;
 }
