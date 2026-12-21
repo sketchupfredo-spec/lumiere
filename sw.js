@@ -1,4 +1,4 @@
-const CACHE = 'lumiere-v50';
+const CACHE = 'lumiere-v51';
 const FILES = ['./', './index.html', './manifest.json', './tools.js', './db.js', './share.js', './lpcities.js', './i18n.js', './i18n-en.js', './ux.js', './meter.js', './ar.js', './device.js', './satellite.min.js', './astro.js', './map.js',
   './leaflet/leaflet.js', './leaflet/leaflet.css', './leaflet/images/layers.png', './leaflet/images/layers-2x.png',
   './icon-180.png', './icon-192.png', './icon-512.png'];
