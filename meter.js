@@ -104,13 +104,15 @@ const T_LIST = [30, 25, 20, 15, 13, 10, 8, 6, 5, 4, 3.2, 2.5, 2, 1.6, 1.3, 1, 0.
 const ISO_LIST = [50, 64, 80, 100, 125, 160, 200, 250, 320, 400, 500, 640, 800, 1000, 1250, 1600, 2000, 2500, 3200, 4000, 5000, 6400, 8000, 10000, 12800, 16000, 20000, 25600, 32000, 40000, 51200, 64000, 80000, 102400];
 const tLabel = t => t >= 0.3 ? String(t).replace('.', ',') + '"' : String(Math.round(1 / t));
 const nearest = (arr, v) => arr.reduce((b, x) => Math.abs(Math.log(x / v)) < Math.abs(Math.log(b / v)) ? x : b, arr[0]);
-// Ouverture façon posemètre : valeur pleine + dixièmes de diaphragme (5.6₇ = f/5,6 + 0,7 IL)
-function fParts(N) {
-  const s = 2 * Math.log2(N);
-  let k = Math.floor(s + 1e-6), d = Math.round((s - k) * 10);
-  if (d === 10) { k++; d = 0; }
-  const base = F_FULL[Math.max(0, Math.min(F_FULL.length - 1, k))];
-  return { n: String(base).replace('.', window.LANG === 'en' ? '.' : ','), d: d ? String(d) : '' };
+// Ouverture affichée = valeur réelle proposée par le boîtier (crans de 1/3) ; ouverture max/min de l'objectif telle quelle
+const F_THIRDS = [1, 1.1, 1.2, 1.4, 1.6, 1.8, 2, 2.2, 2.5, 2.8, 3.2, 3.5, 4, 4.5, 5, 5.6, 6.3, 7.1, 8, 9, 10, 11, 13, 14, 16, 18, 20, 22, 25, 29, 32, 36, 40, 45, 51, 57, 64, 72, 80, 90];
+function fParts(N, lo, hi) {
+  let v;
+  if (lo && N <= lo * 1.03) v = lo;
+  else if (hi && N >= hi / 1.03) v = hi;
+  else { v = nearest(F_THIRDS, N); if (lo && v < lo) v = lo; if (hi && v > hi) v = hi; }
+  v = Math.round(v * 10) / 10;
+  return { n: String(v).replace('.', window.LANG === 'en' ? '.' : ','), d: '' };
 }
 function scaleSVG(N, lo, hi) {
   const W = 330, x = f => 12 + (2 * Math.log2(f)) / 13 * (W - 24);
@@ -129,7 +131,7 @@ function scaleSVG(N, lo, hi) {
   return `<svg class="scale" viewBox="0 0 ${W} 44" preserveAspectRatio="none">${g}</svg>`;
 }
 function meterHTML(o) {
-  const fp = o.N ? fParts(o.N) : null;
+  const fp = o.N ? fParts(o.N, o.lo, o.hi) : null;
   const big = o.over ? '<span class="ou">OVER</span>' : o.under ? '<span class="ou">UNDER</span>' : fp ? `<span class="F">F</span><span class="n">${fp.n}</span><span class="d">${fp.d}</span>` : '<span class="n">– –</span>';
   return `<div class="mtiles">
       <div class="tile"><span class="k">T</span><button class="up" data-m="t+" aria-label="Vitesse plus rapide">︿</button><span class="v">${tLabel(o.t)}</span><button class="dn" data-m="t-" aria-label="Vitesse plus lente">﹀</button></div>

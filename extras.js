@@ -10,7 +10,7 @@
   const dStr = v => (v > 0 ? '+' : v < 0 ? '−' : '±') + num(Math.abs(v)) + ' ' + IL;
   const navIcon = (t, s) => { const b = document.querySelector('nav [data-tab="' + t + '"] svg'); return b ? b.outerHTML.replace('<svg ', `<svg class="xi" style="width:${s || 22}px;height:${s || 22}px" `) : ''; };
   const emo = e => `<span class="xe">${e}</span>`;
-  const VERSION = 74;
+  const VERSION = 75;
 
   document.head.insertAdjacentHTML('beforeend', `<style>
 #intro,#about{position:fixed;inset:0;z-index:60;background:linear-gradient(180deg,#15171b,#0b0c0e);color:#f2f3f5;display:flex;flex-direction:column;padding:calc(14px + env(safe-area-inset-top)) 20px calc(18px + env(safe-area-inset-bottom))}
