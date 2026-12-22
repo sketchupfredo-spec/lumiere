@@ -106,6 +106,7 @@ html.night #sun line{stroke:#ff2a1a!important}
 html.night #btn-night{background:#170000}
 #btn-night{width:auto;margin:0 0 0 auto;padding:6px 12px;font-size:18px;background:#252833;border-radius:20px}
 [hidden]{display:none!important}
+body #seg-expo{margin:6px 0 2px!important}body #seg-expo button{padding:5px 2px!important;font-size:14px!important;min-height:0!important}
 </style>
 </head>
 <body>
@@ -183,6 +184,7 @@ html.night #btn-night{background:#170000}
     <h2>Réglage conseillé</h2>
     <div id="wxchip-box"></div>
     <div class="result" id="result">—</div>
+    <div class="seg" id="seg-expo"><button data-mode="portrait">Portrait</button><button data-mode="paysage">Paysage</button><button data-mode="mouvement">Mouvement</button><button data-mode="libre">Libre</button></div>
     <p class="center small mut" id="result-sub"></p>
     <div id="warns"></div>
     <div id="expo-night" hidden></div>
@@ -193,8 +195,6 @@ html.night #btn-night{background:#170000}
   </div>
 
   <div class="card">
-    <h2>Ma prise de vue</h2>
-    <div class="seg" id="seg-expo"><button data-mode="portrait">Portrait</button><button data-mode="paysage">Paysage</button><button data-mode="mouvement">Mouvement</button><button data-mode="libre">Libre</button></div>
     <label>Objectif<select id="lens"></select></label>
     <p class="small mut" id="no-lens" hidden>Ajoute tes objectifs dans l'onglet <b>Matériel</b>. En attendant, j'utilise l'objectif du kit 16-50 mm.</p>
     <div id="focal-box">

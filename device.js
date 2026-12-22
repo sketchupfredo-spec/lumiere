@@ -250,7 +250,7 @@ html.night #coach button{background:#2a0000;border-color:#5a0000;color:#ff3b2f}
       <button data-go="help">📘 Aide-mémoire Sony</button>
       <button data-go="gear">🔧 Mon matériel et langue</button>
       <button data-go="about">ℹ️ À propos de Lumière</button>
-      <p class="small mut" style="text-align:center;margin:6px 0 2px">Version 76</p></div>`);
+      <p class="small mut" style="text-align:center;margin:6px 0 2px">Version 77</p></div>`);
     $('dev-menu-pop').addEventListener('click', ev => {
       const b = ev.target.closest('[data-go]'); if (!b) return;
       $('dev-menu-pop').remove();
