@@ -558,7 +558,9 @@ function maxApAt(l, f) {
   if (l.fmax <= l.fmin || l.nw === l.nt) return l.nw;
   const r = Math.log(f / l.fmin) / Math.log(l.fmax / l.fmin);
   const n = Math.exp(Math.log(l.nw) + Math.max(0, Math.min(1, r)) * (Math.log(l.nt) - Math.log(l.nw)));
-  return APERTURES.find(a => a >= n - 0.05) || l.nt;
+  // cran de 1/3 du boîtier, arrondi vers le haut (jamais plus ouvert que possible), sans dépasser l'ouverture au télé
+  const a = APERTURES.find(a => a >= n - 0.05) || l.nt;
+  return a > l.nt ? l.nt : a;
 }
 function apsFor(l, f) {
   const mx = maxApAt(l, f);
